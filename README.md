@@ -36,18 +36,29 @@ We hit this ourselves while contributing to projects like Airflow, SymPy and Ope
 
 ## Accuracy on real failures
 
-We collected **98 real failed GitHub Actions jobs** from open pull requests in 18 public projects
-(SymPy, Airflow, pandas, matplotlib, astropy, OpenTelemetry, Superset, Vite, Prettier, Mongoose, transformers, pytest, mypy and others),
-with what was known at the time: the log, the PR's files, the same job on the base branch and on other recent PRs.
+We collected **178 real failed GitHub Actions jobs** from open pull requests in **35 public projects**
+(SymPy, Airflow, pandas, matplotlib, astropy, Django, ESLint, Sphinx, FastAPI, Home Assistant, Babel, dask, xarray and others),
+with what was known at the time: the log, the PR's files, the same job on the base branch, on other recent PRs, and on the other OS/Python/Node versions of the job.
 
 Each case was labelled **PR / NOT / RULE** by a separate reviewer that never saw Laal Batti's rules or answers,
 using the log, the diff and what happened next (later commits, re-runs, maintainer comments).
-We tuned the rules on the first 55 cases, **froze the engine** (git tag `engine-freeze-1`), and only then scored the other 43.
 
-_Held-out score: filled after scoring._
+We worked in rounds, and every round was scored **after** freezing the engine with a git tag:
 
-Full per-case tables: [docs/backtest.md](docs/backtest.md).
-Reproduce: `python tools/collect_cases.py` (needs a GitHub token) then `python tools/backtest.py`.
+| Round | Cases | Engine | Baseline "red = my fault" | Laal Batti overall | **Right when it gives a verdict** | Said "not your fault" but it was | Said "unclear" |
+|---|---|---|---|---|---|---|---|
+| Held-out 1 | 43 | `engine-freeze-1` | 72% | 60% | **87%** (26/30) | 1 | 13 |
+| Fresh projects 2 | 39 | `engine-freeze-2` | 33% | 38% | **79%** (15/19) | 1 | 20 |
+| **Final, unseen projects** | **42** | `engine-freeze-3` | 52% | 62% | **84%** (26/31) | **0** | 11 |
+
+Read it honestly: when Laal Batti gives a verdict it is right about 5 times in 6, and it rarely tells you a failure is
+"not your fault" when it is. It says "unclear" on about a quarter of new projects' failures instead of guessing; new
+project rules and new log formats are what it misses most (see the miss lists).
+
+Per-round tables and every miss: [held-out 1](docs/backtest_heldout.md), [fresh 2](docs/backtest_fresh_v2.md),
+[final](docs/backtest_final_v3.md), and the tuning set [docs/backtest_dev.md](docs/backtest_dev.md).
+Reproduce: `python tools/collect_cases.py` (needs a GitHub token), then `python tools/backtest.py --labels=labels_d.json`
+from a checkout of the matching tag.
 
 ## Run it
 
