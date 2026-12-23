@@ -125,6 +125,14 @@ def decide(found: dict, changed: list[str], base_status: str | None, others: dic
         reasons.append(f"{r['advice']}. The log says: \"{r['evidence']}\"")
         return _out("rule", "high", reasons, hits, frame_hits, found)
 
+    # main already red and the only link to the PR is a test<->module name guess: not your fault
+    exact = [h for h in hits if h["file"] == h["changed_file"] or h["changed_file"].endswith("/" + h["file"])
+             or h["file"].endswith("/" + h["changed_file"])]
+    if base_status == "failure" and hits and not exact and not frame_hits and not named:
+        reasons.append("The same job was already red on the base branch, and the failing tests are not in files "
+                       "your PR changed (only a similar name).")
+        return _out("main", "medium", reasons, hits, frame_hits, found)
+
     # 3. failure points at files you changed
     if hits or frame_hits or named:
         frame_hits = frame_hits + [{"file": m["file"], "line": 0} for m in named]

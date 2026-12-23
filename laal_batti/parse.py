@@ -25,6 +25,7 @@ VITEST_FRAME = re.compile(r"❯ ([\w./@-]+\.(?:[jt]sx?|mjs|cjs|vue)):(\d+):\d+")
 JEST_TEST = re.compile(r"^\s*● (.+)$")
 MOCHA_FAIL = re.compile(r"^\s*\d+\) (.+)$")
 MOCHA_COUNT = re.compile(r"^\s*(\d+) failing")
+RICH_ROW = re.compile(r"^│\s+([\w./-]+\.py)\s+│\s+(\S[^│]*?)\s+│\s+(\d*)\s+│\s+(\d*)\s+│\s+([^│]*?)\s*│$")
 NODE_FRAME = re.compile(r"at .*?\(?((?:/[^\s:()]+)|(?:[\w.-]+/[^\s:()]+)):(\d+):\d+\)?")
 
 # ---------- lint / types / format ----------
@@ -44,6 +45,7 @@ TSC = re.compile(r"^([\w./@-]+\.tsx?)\((\d+),\d+\): error (TS\d+): (.*)$")
 TSC2 = re.compile(r"^([\w./@-]+\.tsx?):(\d+):\d+ - error (TS\d+): (.*)$")
 ESLINT_FILE = re.compile(r"^(/[^\s]+\.(?:[jt]sx?|mjs|cjs|vue))$")
 ESLINT_ROW = re.compile(r"^\s+(\d+):\d+\s+error\s+(.*?)\s{2,}([\w@/-]+)$")
+CODESPELL = re.compile(r"^([\w./-]+\.\w+):(\d+): (\w+) ==> (.*)$")
 BLACK = re.compile(r"^would reformat ([\w./-]+\.pyi?)")
 PRETTIER = re.compile(r"^\[warn\] ([\w./@-]+\.\w+)$")
 PRECOMMIT_HOOK = re.compile(r"^(.+?)\.{3,}(?:\([^)]*\))?Failed$")
@@ -53,6 +55,8 @@ DIFF_FILE = re.compile(r"^(?:\+\+\+|---) (?:a/|b/)?([\w./-]+\.\w+)")
 # ---------- project rules ----------
 RULES = [
     (re.compile(r"(news ?fragment|towncrier|newsfragments/|changelog entry|CHANGELOG|changes/\d+|release ?note)", re.I),
+     "changelog", "Add the change-log / news entry this project asks for"),
+    (re.compile(r"(CHANGES\.(?:md|rst)|skip news|change line to|news entry|add a news)", re.I),
      "changelog", "Add the change-log / news entry this project asks for"),
     (re.compile(r"(\.mailmap|AUTHORS(?:\.\w+)? file|mailmap_check|not (?:found|listed) in .*authors)", re.I),
      "authors", "Add your name and email to the project's authors / .mailmap file"),
@@ -79,6 +83,10 @@ INFRA = [
     (re.compile(r"(rate limit|toomanyrequests|429 Too Many Requests|API rate limit exceeded|HTTP Error 50[234]|"
                 r"\b50[234] (?:Bad Gateway|Service Unavailable|Gateway Time-?out))", re.I),
      "service", "An outside service was down or rate-limited"),
+    (re.compile(r"(couldn't find remote ref|fatal: reference is not a tree|refs/pull/\d+/merge.*not|"
+                r"Failed to FinalizeArtifact|Failed to CreateArtifact|Unexpected token '<'|upload-artifact.*(?:fail|error)|"
+                r"Artifact storage quota|(?:fetch|download)\w*[^\n]{0,80}(?:timed out|timeout))", re.I),
+     "github", "GitHub itself failed (checkout of a closed/changed PR, artifact upload, or a download timed out)"),
     (re.compile(r"(Resource not accessible by integration|Bad credentials|must have admin rights|"
                 r"secrets? (?:are|is) not available|Input required and not supplied: (?:token|github-token))", re.I),
      "permissions", "The workflow lacks a permission or secret (common on PRs from forks)"),
@@ -166,6 +174,11 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
             add("test", "vitest", m.group(1), 0, m.group(2) or "")
         elif m := SPHINX.match(s):
             add("docs", "sphinx", m.group(1), m.group(2), "", m.group(3))
+        elif m := RICH_ROW.match(s):
+            if m.group(1) != "File":
+                add("test", "pytest", m.group(1), m.group(4) or m.group(3), m.group(2).strip(), m.group(5).strip())
+        elif m := CODESPELL.match(s):
+            add("lint", "codespell", m.group(1), m.group(2), "", f"'{m.group(3)}' looks misspelled (suggest {m.group(4)[:40]})")
         elif m := RUFF_FLAKE.match(s):
             add("lint", "ruff/flake8", m.group(1), m.group(2), "", f"{m.group(4)} {m.group(5)}")
         elif m := RUFF_NEW_CODE.match(s):

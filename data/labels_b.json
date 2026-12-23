@@ -1,0 +1,174 @@
+{
+ "apache__iceberg-python__156260662770": {
+  "label": "PR",
+  "note": "PR's new test leaked an unclosed sqlite catalog (ResourceWarning); next PR commit closes the catalog and CI goes green."
+ },
+ "apache__iceberg-python__156600933830": {
+  "label": "PR",
+  "note": "Failing test hits ValueError in partition inference the PR rewrote; follow-up commit fixes the PR's own merge with main."
+ },
+ "apache__iceberg-python__156713660883": {
+  "label": "PR",
+  "note": "mkdocs could not import upsert_util after the PR's merge left a duplicate function signature; next commit removes it."
+ },
+ "apache__iceberg-python__157414968529": {
+  "label": "PR",
+  "note": "mypy 'unreachable' errors in tests/catalog/test_rest_auth.py, a file the PR edits."
+ },
+ "apache__iceberg-python__158320330126": {
+  "label": "PR",
+  "note": "mypy call-arg errors in tests/expressions/test_literals.py lines the PR added."
+ },
+ "huggingface__transformers__157419098698": {
+  "label": "PR",
+  "note": "ty type check: too many positional args at cache.py:577, code in the PR's changed file."
+ },
+ "huggingface__transformers__157696142687": {
+  "label": "PR",
+  "note": "CB tests fail loading kernels-community/sampling (401/not found), a hub kernel the PR's hub_kernels.py change introduces."
+ },
+ "huggingface__transformers__157957800823": {
+  "label": "PR",
+  "note": "check_auto: auto_mappings.py not regenerated for the PR's new yue2_head config."
+ },
+ "huggingface__transformers__157965572566": {
+  "label": "PR",
+  "note": "ruff format would reformat tests/quantization/finegrained_fp8/test_fp8.py, which the PR edits."
+ },
+ "huggingface__transformers__158049690875": {
+  "label": "NOT",
+  "note": "Only failure is zonos3_small generate-from-cache shape off by one; PR only touches DeepSeek models and an image-key list, base green."
+ },
+ "open-telemetry__opentelemetry-python-contrib__156417006771": {
+  "label": "PR",
+  "note": "pre-commit ruff fixed unsorted/deprecated imports and reformatted package.py, a file the PR adds."
+ },
+ "pandas-dev__pandas__157867954444": {
+  "label": "PR",
+  "note": "PR's new test_numeric_only_includes_bool raises NameError (pa_version_under20p0 not imported) plus a bool kurt result change."
+ },
+ "pandas-dev__pandas__157868022158": {
+  "label": "PR",
+  "note": "PR's new test_deferred_take concurrency tests start threads, which fail on Pyodide (can't start new thread)."
+ },
+ "pandas-dev__pandas__157868255531": {
+  "label": "PR",
+  "note": "PR's new test_add_datetimeindex_near_bounds raises OutOfBoundsDatetime on the 32-bit build."
+ },
+ "pandas-dev__pandas__157951016271": {
+  "label": "NOT",
+  "note": "Post-close cache cleanup job got HTTP 403 from the GitHub cache API (token permission); unrelated to the meson.build change."
+ },
+ "pandas-dev__pandas__158099070383": {
+  "label": "NOT",
+  "note": "Checkout failed: refs/pull/71151/merge gone because the PR was closed seconds before the job started."
+ },
+ "psf__black__157595519731": {
+  "label": "PR",
+  "note": "pre-commit reflowed the PR's own new CHANGES.md entry (line wrap formatting)."
+ },
+ "psf__black__158294693249": {
+  "label": "RULE",
+  "note": "Changelog check: no '(#5938)' line in CHANGES.md and no 'ci: skip news' label."
+ },
+ "psf__black__158294799776": {
+  "label": "RULE",
+  "note": "Changelog check: no '(#5937)' line in CHANGES.md and no 'ci: skip news' label."
+ },
+ "pydantic__pydantic__153997045571": {
+  "label": "PR",
+  "note": "SyntaxError (unmatched ')') in pydantic/alias_generators.py line the PR changed."
+ },
+ "pydantic__pydantic__153997942630": {
+  "label": "PR",
+  "note": "ruff UP007 (use X | Y) errors in test lines the PR added to test_discriminated_union.py."
+ },
+ "pydantic__pydantic__154257676359": {
+  "label": "NOT",
+  "note": "PyPy on macOS hit 'Fatal Python error: Aborted' in json_schema tests; the PR only edits docs/migration.md."
+ },
+ "pydantic__pydantic__154371645535": {
+  "label": "PR",
+  "note": "PR's new indent-too-large test panics on GraalPy; the next PR commit changes the indent so it fails on GraalPy too, and GraalPy goes green."
+ },
+ "pydantic__pydantic__156264399268": {
+  "label": "PR",
+  "note": "PR's new discriminated-union test and a missing-sentinel test fail on all Python test jobs of this run."
+ },
+ "pydantic__pydantic__156947500816": {
+  "label": "PR",
+  "note": "docs example output in concepts/types.md changed after the PR's _generate_schema change; all Python test jobs in the run failed."
+ },
+ "pydantic__pydantic__156998529735": {
+  "label": "PR",
+  "note": "codespell flags 'Nd' in pydantic/json_schema.py lines the PR added."
+ },
+ "pytest-dev__pytest__156139553754": {
+  "label": "PR",
+  "note": "PR's new test_cache_reportheader_explicit_dir_with_tox expects a '/'-style path and fails on Windows."
+ },
+ "pytest-dev__pytest__156416011111": {
+  "label": "NOT",
+  "note": "Package built fine; artifact upload finalize got HTML instead of JSON 5 times (GitHub service hiccup)."
+ },
+ "pytest-dev__pytest__157204079694": {
+  "label": "PR",
+  "note": "PR deprecates PluginManager.getplugin; the hypothesis plugin still calls it, so the new deprecation warning becomes an INTERNALERROR."
+ },
+ "pytest-dev__pytest__157492880572": {
+  "label": "PR",
+  "note": "PR's new hint test fails on Windows: expected 'Hint: parent package...' line is not printed."
+ },
+ "pytest-dev__pytest__157589623943": {
+  "label": "NOT",
+  "note": "Only failure is a pexpect timeout in test_pdb_unittest_postmortem (flaky); PR touches tmpdir cleanup and only this one job failed."
+ },
+ "pytest-dev__pytest__157770910068": {
+  "label": "NOT",
+  "note": "Set up tox step timed out fetching the uv version manifest from raw.githubusercontent.com (network)."
+ },
+ "pytest-dev__pytest__157946541767": {
+  "label": "PR",
+  "note": "PR's new fixtures-per-test test output mismatch ('[autouse]' marker); nearly every test job in the run failed."
+ },
+ "python__mypy__150932336576": {
+  "label": "PR",
+  "note": "mypyc build self-check fails with arg-type errors in mypy/semanal.py lines the PR changed."
+ },
+ "python__mypy__152578665404": {
+  "label": "PR",
+  "note": "PR's reachability change makes its own check-unreachable-code tests and an abstract test produce different output."
+ },
+ "python__mypy__153577208121": {
+  "label": "PR",
+  "note": "mypyc PEP 695 run tests hit INTERNAL ERROR after the PR changed nativeparse/nodes for PEP 695 type params."
+ },
+ "python__mypy__153831334964": {
+  "label": "PR",
+  "note": "PR's new daemon test testDaemonChangedSinceCacheAbsolutePath fails on Windows; next PR commit fixes path matching."
+ },
+ "python__mypy__154129028737": {
+  "label": "PR",
+  "note": "PR's new stubtest test_deprecated_class gets unexpected __init_subclass__/__new__ errors on py315."
+ },
+ "python__mypy__156849110242": {
+  "label": "PR",
+  "note": "PR's TypeVar-default inference change alters output of testInferenceContextBothSidesSlack; same test-suite failure across most jobs in the run."
+ },
+ "python__mypy__157995591759": {
+  "label": "PR",
+  "note": "Incremental native-parser shadow-file tests lose cache data after the PR's build.py cache change; nearly all test jobs failed."
+ },
+ "tox-dev__tox__154815336256": {
+  "label": "NOT",
+  "note": "Windows test_pip_seeder_debug_redacts_secret_env_vars also failed on base; PR doesn't touch it, and a later main commit (#4777) fixed it."
+ },
+ "tox-dev__tox__154843125621": {
+  "label": "NOT",
+  "note": "Same Windows pip-seeder redaction test failure that is red on base; fixed on main by #4777, unrelated to the PR."
+ },
+ "tox-dev__tox__155427515681": {
+  "label": "RULE",
+  "note": "News fragment validator rejects a hand-written author credit in the PR's changelog fragment."
+ }
+}

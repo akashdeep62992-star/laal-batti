@@ -129,3 +129,24 @@ def test_annotation_prefixed_tsc_error():
 def test_name_and_email_lines_hide_the_person():
     assert clean_line("\tAnjali Mishra <anjali@example.org>").strip() == "<person hidden>"
     assert "Rajhans" not in clean_line("Person: Akshay Rajhans <a@b.in>")
+
+
+def test_rich_failure_summary_table():
+    f = find(log("│  tests/test_json.py  │  test_indent  │  280            │  283         │  PanicException  │"))
+    x = f["findings"][0]
+    assert (x["file"], x["test"], x["line"]) == ("tests/test_json.py", "test_indent", 283)
+
+
+def test_codespell_line():
+    f = find(log("pkg/schema.py:12: Nd ==> And", cmd="pre-commit run"))
+    assert f["findings"][0]["tool"] == "codespell"
+
+
+def test_changes_md_rule():
+    f = find(log("Please add '(#5937)' change line to CHANGES.md", cmd="grep CHANGES.md"))
+    assert decide(f, ["src/x.py"], "success")["verdict"] == "rule"
+
+
+def test_closed_pr_checkout_is_infra():
+    f = find(log("fatal: couldn't find remote ref refs/pull/71151/merge", cmd="git fetch"))
+    assert decide(f, ["src/x.py"], None)["verdict"] == "infra"

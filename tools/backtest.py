@@ -25,8 +25,8 @@ GROUP = {"yours": "PR", "elsewhere": "UNKNOWN", "main": "NOT", "infra": "NOT", "
          "unknown": "UNKNOWN"}
 
 
-def run():
-    labels = json.loads((ROOT / "data" / "labels.json").read_text(encoding="utf-8"))
+def run(label_file="labels.json"):
+    labels = json.loads((ROOT / "data" / label_file).read_text(encoding="utf-8"))
     rows = []
     for cid, lab in sorted(labels.items()):
         p = ROOT / "data" / "raw" / f"{cid}.json"
@@ -79,7 +79,9 @@ def report(rows):
 
 
 if __name__ == "__main__":
-    rows = run()
+    lf = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--labels=")), "labels.json")
+    out = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--out=")), "backtest.md")
+    rows = run(lf)
     text = report(rows)
     print(text if "-v" in sys.argv else "\n".join(text.splitlines()[:12]))
     if "-v" not in sys.argv:
@@ -87,4 +89,4 @@ if __name__ == "__main__":
             if r["got"] != r["truth"]:
                 print(f"MISS {r['id']} | {r['job'][:40]} | truth={r['truth']} got={r['verdict']} | {r['note'][:100]}")
     (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "docs" / "backtest.md").write_text("# Backtest on real failed CI jobs\n\n" + text + "\n", encoding="utf-8")
+    (ROOT / "docs" / out).write_text(f"# Backtest on real failed CI jobs ({lf})\n\n" + text + "\n", encoding="utf-8")
