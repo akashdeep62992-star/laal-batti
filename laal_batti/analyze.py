@@ -51,22 +51,23 @@ def others_status(owner, repo, run, job_name, limit=5) -> dict:
     except gh.GitHubError:
         return {"checked": 0, "failing": 0}
     me = ((run.get("head_repository") or {}).get("full_name"), run.get("head_branch"))
-    seen, checked, failing = {me}, 0, 0
+    seen, picked = {me}, []
     for r in data.get("workflow_runs", []):
         key = ((r.get("head_repository") or {}).get("full_name"), r.get("head_branch"))
-        if key in seen:
-            continue
-        seen.add(key)
+        if key not in seen:
+            seen.add(key)
+            picked.append(r)
+    picked = picked[:limit + 2]  # a few spare in case some runs skipped the job
+
+    def conc(r):
         try:
-            c = gh.job_conclusion_in_run(owner, repo, r["id"], job_name)
+            return gh.job_conclusion_in_run(owner, repo, r["id"], job_name)
         except gh.GitHubError:
-            continue
-        if c in ("success", "failure"):
-            checked += 1
-            failing += c == "failure"
-        if checked >= limit:
-            break
-    return {"checked": checked, "failing": failing}
+            return None
+
+    with ThreadPoolExecutor(max_workers=len(picked) or 1) as ex:
+        results = [c for c in ex.map(conc, picked) if c in ("success", "failure")][:limit]
+    return {"checked": len(results), "failing": sum(c == "failure" for c in results)}
 
 
 MATRIX_BITS = re.compile(r"(\(.*?\)|\[.*?\]|\b(?:ubuntu|windows|macos|linux|win|mac)[\w.-]*|\bnode-?\d+\S*|"
@@ -153,13 +154,18 @@ def analyse_pr(url: str) -> dict:
     if hit and time.time() - hit[0] < CACHE_SECONDS:
         return hit[1]
 
-    files = gh.pr_files(owner, repo, number)
-    runs = gh.runs_for_sha(owner, repo, sha)
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_files = ex.submit(gh.pr_files, owner, repo, number)
+        f_runs = ex.submit(gh.runs_for_sha, owner, repo, sha)
+        f_other = ex.submit(other_checks, owner, repo, sha)
+        files, runs, others_failing = f_files.result(), f_runs.result(), f_other.result()
     running = sum(1 for r in runs if r.get("status") != "completed")
     failed_runs = [r for r in runs if r.get("conclusion") == "failure"]
-    pairs, jobs_by_run = [], {}
+    pairs = []
+    with ThreadPoolExecutor(max_workers=max(1, len(failed_runs))) as ex:
+        jobs_by_run = dict(zip([r["id"] for r in failed_runs],
+                               ex.map(lambda r: gh.all_jobs(owner, repo, r["id"]), failed_runs)))
     for run in failed_runs:
-        jobs_by_run[run["id"]] = gh.all_jobs(owner, repo, run["id"])
         latest = {}
         for j in jobs_by_run[run["id"]]:
             if j["name"] not in latest or j.get("run_attempt", 1) > latest[j["name"]].get("run_attempt", 1):
@@ -186,7 +192,7 @@ def analyse_pr(url: str) -> dict:
         "runs_running": running,
         "jobs": jobs,
         "more_jobs": total_failed - len(pairs),
-        "other_checks": other_checks(owner, repo, sha),
+        "other_checks": others_failing,
         "overall": jobs[0]["verdict"] if jobs else ("running" if running else "green"),
     }
     _cache[key] = (time.time(), result)

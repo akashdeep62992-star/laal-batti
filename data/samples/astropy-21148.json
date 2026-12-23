@@ -23,6 +23,11 @@
   "checked": 5,
   "failing": 0
  },
+ "siblings": {
+  "total": 1,
+  "failed": 1,
+  "earlier_attempt_passed": false
+ },
  "log": "##[group]Run actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3\nwith:\n  github-token: ***\n  script: const { data } = await github.request(\"GET /repos/{owner}/{repo}/pulls/{pr}\", {\n    owner: context.repo.owner,\n    repo: context.repo.repo,\n    pr: context.payload.pull_request.number\n  });\n  if (data.milestone) {\n    core.info(`This pull request has a milestone set: ${data.milestone.title}`);\n  } else {\n    core.setFailed(`A maintainer needs to set the milestone for this pull request.`);\n  }\n\n  debug: false\n  user-agent: actions/github-script\n  result-encoding: json\n  retries: 0\n  retry-exempt-status-codes: 400,401,403,404,422\n##[endgroup]\n##[error]A maintainer needs to set the milestone for this pull request.\nCleaning up orphan processes",
  "label": "RULE",
  "label_note": "milestone_checker: a maintainer needs to set the milestone"

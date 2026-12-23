@@ -1,0 +1,20 @@
+{
+"aio-libs__aiohttp__157574025173": {"label": "PR", "note": "Dependabot mypy bump to 2.5.0 introduced new mypy errors; base branch mypy job was green and PR later added a ci-cd.yml commit."},
+"aio-libs__aiohttp__158373456027": {"label": "RULE", "note": "Labels workflow 'Backport label added' exits 1 because the PR has no backport label."},
+"aio-libs__aiohttp__158436331711": {"label": "RULE", "note": "Labels workflow 'Backport label added' exits 1 because the PR has no backport label."},
+"babel__babel__155379523551": {"label": "RULE", "note": "Ensure-npm-packages-exist gate: the new packages the PR adds must first be created on npm by a maintainer; process step, not a code error."},
+"babel__babel__155404875566": {"label": "RULE", "note": "Ensure-npm-packages-exist gate: new proposal plugin package not yet created on npm, needs maintainer action."},
+"babel__babel__156461522121": {"label": "PR", "note": "PR's change to rewrite-live-references altered output of explicit-resource-management fixtures it did not update."},
+"babel__babel__158004891149": {"label": "PR", "note": "New exec fixtures added by the PR use globalThis, which is undefined on Node 8."},
+"babel__babel__158427475169": {"label": "PR", "note": "E2E babel tests fail on explicit-resource-management fixtures changed by the PR's transform; later commit updated those output.js files."},
+"dask__dask__152280787285": {"label": "PR", "note": "Only failures are the PR's new test test_groupby_sum_mean_inf_and_neg_inf_in_one_group (RuntimeWarning)."},
+"dask__dask__153199911305": {"label": "PR", "note": "Only failure is the PR's new test test_map_blocks_preserves_strings_with_different_chunk_widths (dtype mismatch)."},
+"dask__dask__154298299761": {"label": "PR", "note": "zarr local storage tests in test_array_core.py (touched by the PR) fail on mindeps after the PR's auto_mkdir change; base green."},
+"dask__dask__158191105901": {"label": "NOT", "note": "Upstream nightly job also red on base and all 5 other recent PRs with the same unrelated numpy/scipy deprecation failures."},
+"dask__dask__158448597078": {"label": "NOT", "note": "Upstream nightly job red on base and all other recent PRs; same unrelated failures."},
+"home-assistant__core__158355975983": {"label": "PR", "note": "pylint no-name-in-module on the PR's new import of ATTR_OPTIONS from select."},
+"home-assistant__core__158361805957": {"label": "PR", "note": "tplink_omada config-flow and device tracker tests (PR's own component) fail with assertion errors."},
+"home-assistant__core__158389126636": {"label": "PR", "note": "pylint no-name-in-module on ATTR_GROUP_MEMBERS import in the PR's test file."},
+"home-assistant__core__158417690150": {"label": "PR", "note": "Raising google_wifi to bronze enables the has-entity-name pylint check, which the integration does not meet."},
+"home-assistant__core__158454105327": {"label": "PR", "note": "pylint warning W7439 in the PR's new test_streaming.py (directly triggers refresh in tests)."}
+}

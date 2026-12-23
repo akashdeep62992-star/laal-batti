@@ -86,12 +86,12 @@ def sample(sid: str, request: Request):
 def replay(case: dict) -> dict:
     """Run the real engine on a saved case (log, PR files, base status), no GitHub calls."""
     found = find(case["log"], case["job_name"], case.get("failed_steps"))
-    res = decide(found, case["files"], case.get("base_job_conclusion"), case.get("others"))
+    res = decide(found, case["files"], case.get("base_job_conclusion"), case.get("others"), case.get("siblings"))
     owner, repo = case["repo"].split("/")
     job = {"workflow": case["workflow"], "job": case["job_name"],
            "job_url": f"https://github.com/{case['repo']}/actions/runs/{case['run_id']}/job/{case['job_id']}",
            "failed_steps": case.get("failed_steps", []), "base_status": case.get("base_job_conclusion"),
-           "others": case.get("others") or {},
+           "others": case.get("others") or {}, "siblings": case.get("siblings") or {},
            "found": found, **res}
     return {"repo": case["repo"], "number": case["pr"], "title": case["pr_title"],
             "url": f"https://github.com/{case['repo']}/pull/{case['pr']}", "author": "",

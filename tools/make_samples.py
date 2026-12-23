@@ -24,7 +24,7 @@ PICK = [  # (repo, pr, job name starts with)
     ("vitejs/vite", 23772, "Build&Test"),
 ]
 KEEP = ["repo", "pr", "pr_title", "base", "head_sha", "workflow", "run_id", "job_id", "job_name",
-        "failed_steps", "files", "base_job_conclusion", "others"]
+        "failed_steps", "files", "base_job_conclusion", "others", "siblings"]
 
 
 def trim(log: str) -> str:
@@ -39,17 +39,19 @@ def trim(log: str) -> str:
 def main():
     out = ROOT / "data" / "samples"
     out.mkdir(parents=True, exist_ok=True)
-    labels = json.loads((ROOT / "data" / "labels.json").read_text(encoding="utf-8"))
+    labels = json.loads((ROOT / "data" / "labels_dev.json").read_text(encoding="utf-8"))
     raws = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "data" / "raw").glob("*.json")}
     for repo, pr, job in PICK:
         cid, c = next((k, v) for k, v in raws.items()
                       if v["repo"] == repo and v["pr"] == pr and v["job_name"].startswith(job))
-        full = decide(find(c["log"], c["job_name"]), c["files"], c.get("base_job_conclusion"), c.get("others"))
+        full = decide(find(c["log"], c["job_name"]), c["files"], c.get("base_job_conclusion"), c.get("others"),
+                      c.get("siblings"))
         s = {k: c.get(k) for k in KEEP}
         s["log"] = trim(c["log"])
         s["label"] = labels.get(cid, {}).get("label")
         s["label_note"] = labels.get(cid, {}).get("note", "")
-        small = decide(find(s["log"], s["job_name"]), s["files"], s.get("base_job_conclusion"), s.get("others"))
+        small = decide(find(s["log"], s["job_name"]), s["files"], s.get("base_job_conclusion"), s.get("others"),
+                       s.get("siblings"))
         assert small["verdict"] == full["verdict"], (cid, full["verdict"], small["verdict"])
         name = f"{repo.split('/')[1]}-{pr}"
         (out / f"{name}.json").write_text(json.dumps(s, indent=1), encoding="utf-8")
