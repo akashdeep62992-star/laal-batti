@@ -45,7 +45,8 @@ def _load_dotenv() -> None:
 
 def api_key() -> str | None:
     _load_dotenv()
-    return os.environ.get("ADAPTION_API_KEY") or None
+    # keys pasted into a hosting dashboard often carry a trailing newline or quotes
+    return (os.environ.get("ADAPTION_API_KEY") or "").strip().strip('"').strip("'").strip() or None
 
 
 def allow(client: str) -> bool:

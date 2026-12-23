@@ -55,3 +55,8 @@ def test_rate_limit_per_visitor():
         explain.explain(JOB, [], client="v1", caller=lambda u, k: ai)
     assert explain.explain(JOB, [], client="v1", caller=lambda u, k: ai)["by"] == "rules"
     assert explain.explain(JOB, [], client="v2", caller=lambda u, k: ai)["by"] == "ai"
+
+
+def test_key_with_trailing_newline_is_trimmed(monkeypatch):
+    monkeypatch.setenv("ADAPTION_API_KEY", ' "abc123"\n')
+    assert explain.api_key() == "abc123"
