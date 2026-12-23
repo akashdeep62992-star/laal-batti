@@ -390,5 +390,161 @@
  "tox-dev__tox__155427515681": {
   "label": "RULE",
   "note": "News fragment validator rejects a hand-written author credit in the PR's changelog fragment."
+ },
+ "Textualize__textual__120532410712": {
+  "label": "NOT",
+  "note": "Pre-existing tab-underline animation timing test failed on one Windows job only; unrelated to the Python-version bump, author then made the test wait for the animation (flaky timing)."
+ },
+ "Textualize__textual__129193925745": {
+  "label": "NOT",
+  "note": "Python 3.9 not available on the Ubuntu 26.04 runner image; the PR's first commit (markdown fix only) failed the same way, workflow matrix untouched at that point."
+ },
+ "django__django__153619246376": {
+  "label": "PR",
+  "note": "black would reformat tests/expressions/tests.py, a file the PR modified."
+ },
+ "django__django__153622326699": {
+  "label": "PR",
+  "note": "The PR's own new test file_storage.test_prp_hardening fails on Windows (file mode 438 != 384)."
+ },
+ "django__django__154848242369": {
+  "label": "PR",
+  "note": "Assertion on catalog count (7 != 5) that the PR added to i18n tests fails on Windows."
+ },
+ "django__django__155418934762": {
+  "label": "NOT",
+  "note": "actions/checkout could not connect to github.com (network failure)."
+ },
+ "django__django__158318411678": {
+  "label": "RULE",
+  "note": "Commit message check: commit subject does not end with a period."
+ },
+ "eslint__eslint__155457012675": {
+  "label": "NOT",
+  "note": "Lint error in source-code.js untouched by this codeql-action bump; same job failing on base branch and other PRs."
+ },
+ "eslint__eslint__155482177784": {
+  "label": "PR",
+  "note": "PR bumped the pinned eslint-plugin-unicorn commit and that plugin's tests failed; main with old pin passed, PR then disabled the test."
+ },
+ "eslint__eslint__156272071483": {
+  "label": "PR",
+  "note": "JSDoc lint errors in lib/eslint/eslint-helpers.js which the PR changed."
+ },
+ "eslint__eslint__157090351912": {
+  "label": "NOT",
+  "note": "Docs-only PR; no-invalid-this tests fail with a TS parsing error under --experimental-transform-types (environment/Node issue)."
+ },
+ "eslint__eslint__157582861401": {
+  "label": "NOT",
+  "note": "Same no-invalid-this parsing failure under Node --experimental-transform-types as other PRs; unrelated to no-lonely-if change."
+ },
+ "fastapi__fastapi__155076216466": {
+  "label": "PR",
+  "note": "Coverage fell below 100% because of uncovered lines 160-161 in fastapi/dependencies/utils.py, the file the PR changed."
+ },
+ "fastapi__fastapi__155906954890": {
+  "label": "NOT",
+  "note": "Telemetry conftest import fails on an opentelemetry 1.46 DeprecationWarning (new upstream release); docs-only PR, other PRs hit it too."
+ },
+ "fastapi__fastapi__156597458494": {
+  "label": "NOT",
+  "note": "Same opentelemetry sdk._logs DeprecationWarning breaking conftest import in the sdist test; unrelated to the routing change."
+ },
+ "fastapi__fastapi__157660636197": {
+  "label": "PR",
+  "note": "Coverage under 100% due to an uncovered line in fastapi/routing.py, which the PR modified to add the QUERY method."
+ },
+ "fastapi__fastapi__157867979021": {
+  "label": "PR",
+  "note": "The new dynamic-prefix benchmarks added by the PR timed out; the next commit gave them more time."
+ },
+ "langchain-ai__langchain__155161062877": {
+  "label": "PR",
+  "note": "ruff FBT001 in the test function the PR added to test_text_splitters.py."
+ },
+ "langchain-ai__langchain__155788155886": {
+  "label": "RULE",
+  "note": "PR title lint: no conventional-commit release type in the title."
+ },
+ "langchain-ai__langchain__156100662297": {
+  "label": "RULE",
+  "note": "PR title lint: unknown release type 'core' in the title."
+ },
+ "langchain-ai__langchain__157453474521": {
+  "label": "RULE",
+  "note": "PR trailer lint: PR title/body contains a banned AI co-author/generated-with trailer."
+ },
+ "langchain-ai__langchain__157875833547": {
+  "label": "PR",
+  "note": "mypy 'Statement is unreachable' in test_runnable.py, the test file the PR changed."
+ },
+ "networkx__networkx__156342463415": {
+  "label": "NOT",
+  "note": "SciPy/NumPy prerelease FutureWarning about np.random.seed fails test_hits; unrelated to the PR's change (prerelease dependency issue)."
+ },
+ "networkx__networkx__156399451435": {
+  "label": "NOT",
+  "note": "SciPy/NumPy prerelease FutureWarning about np.random.seed fails test_hits; unrelated to the PR's change (prerelease dependency issue)."
+ },
+ "networkx__networkx__156517896553": {
+  "label": "NOT",
+  "note": "SciPy/NumPy prerelease FutureWarning about np.random.seed fails test_hits; unrelated to the PR's change (prerelease dependency issue)."
+ },
+ "networkx__networkx__156848106512": {
+  "label": "NOT",
+  "note": "SciPy/NumPy prerelease FutureWarning about np.random.seed fails test_hits; unrelated to the PR's change (prerelease dependency issue)."
+ },
+ "networkx__networkx__156875356768": {
+  "label": "NOT",
+  "note": "SciPy/NumPy prerelease FutureWarning about np.random.seed fails test_hits; unrelated to the PR's change (prerelease dependency issue)."
+ },
+ "pypa__pip__156056876529": {
+  "label": "RULE",
+  "note": "PR checklist check: required pip PR checklist missing from the PR body."
+ },
+ "pypa__pip__156212945061": {
+  "label": "RULE",
+  "note": "PR checklist check: CONTRIBUTING.md checkbox not ticked."
+ },
+ "scikit-image__scikit-image__155164755207": {
+  "label": "NOT",
+  "note": "'unzip: command not found' on the Windows runner while installing ccache; same on base and 4/5 other PRs."
+ },
+ "scikit-image__scikit-image__155751333223": {
+  "label": "NOT",
+  "note": "pip could not resolve files.pythonhosted.org on the macOS runner (network)."
+ },
+ "scikit-image__scikit-image__155760671099": {
+  "label": "NOT",
+  "note": "'unzip: command not found' on the Windows runner installing ccache; base branch failing too."
+ },
+ "scikit-image__scikit-image__157741154523": {
+  "label": "NOT",
+  "note": "Prerelease job: NumPy RNG FutureWarning and SciPy SparseEfficiencyWarning across unrelated tests; base branch also failing."
+ },
+ "scikit-image__scikit-image__158030620098": {
+  "label": "NOT",
+  "note": "Windows runner toolchain mismatch: MSVC STL requires Clang 22 but clang 20 is installed; C++ build fails in files the PR did not touch."
+ },
+ "sphinx-doc__sphinx__153845165476": {
+  "label": "PR",
+  "note": "sphinx-lint line-too-long in doc/usage/advanced/intl.rst, the file the PR edited."
+ },
+ "sphinx-doc__sphinx__155690409952": {
+  "label": "NOT",
+  "note": "Only the Docutils HEAD job fails, in test_html5_rubric which the toctree PR did not touch (upstream docutils message change)."
+ },
+ "sphinx-doc__sphinx__155810525977": {
+  "label": "PR",
+  "note": "pyrefly bad-argument-type in the test the PR added to test_ext_autosummary.py."
+ },
+ "sphinx-doc__sphinx__156433315267": {
+  "label": "NOT",
+  "note": "Linkcheck test got 'timeout' instead of 'redirected' on one job; flaky network-timing test unrelated to domain-index change."
+ },
+ "sphinx-doc__sphinx__156502813180": {
+  "label": "PR",
+  "note": "ty no-matching-overload error in tests/test_extensions/test_ext_graphviz.py, which the PR changed."
  }
 }

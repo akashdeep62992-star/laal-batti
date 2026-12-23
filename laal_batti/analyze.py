@@ -1,6 +1,7 @@
 """Analyse a pull request: fetch failing CI jobs, parse each log, decide a verdict."""
 from __future__ import annotations
 
+import re
 import time
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
@@ -68,13 +69,43 @@ def others_status(owner, repo, run, job_name, limit=5) -> dict:
     return {"checked": checked, "failing": failing}
 
 
-def analyse_job(owner, repo, run, job, files, base_branch) -> dict:
+MATRIX_BITS = re.compile(r"(\(.*?\)|\[.*?\]|\b(?:ubuntu|windows|macos|linux|win|mac)[\w.-]*|\bnode-?\d+\S*|"
+                         r"\b(?:py|python|pypy|graalpy)?\s?3\.?\d+\w*|\bshard \d+/\d+|\b\d+/\d+\b)", re.I)
+
+
+def matrix_key(name: str) -> str:
+    """'Test (ubuntu-latest, 3.12)' and 'Test (windows-latest, 3.13)' -> same key."""
+    return re.sub(r"[\s,/:-]+", " ", MATRIX_BITS.sub(" ", name)).strip().lower()
+
+
+def siblings(all_jobs: list[dict], job: dict) -> dict:
+    """Matrix siblings of a job in the same run (latest attempt): how many ran, how many failed,
+    and whether this same job passed in an earlier attempt of this run."""
+    key = matrix_key(job["name"])
+    latest: dict[str, dict] = {}
+    earlier_pass = False
+    for j in all_jobs:
+        if j["name"] == job["name"] and j.get("run_attempt", 1) < job.get("run_attempt", 1) \
+                and j.get("conclusion") == "success":
+            earlier_pass = True
+        if matrix_key(j["name"]) != key:
+            continue
+        old = latest.get(j["name"])
+        if old is None or j.get("run_attempt", 1) > old.get("run_attempt", 1):
+            latest[j["name"]] = j
+    done = [j for j in latest.values() if j.get("conclusion") in ("success", "failure")]
+    return {"total": len(done), "failed": sum(j["conclusion"] == "failure" for j in done),
+            "earlier_attempt_passed": earlier_pass}
+
+
+def analyse_job(owner, repo, run, job, files, base_branch, all_jobs=None) -> dict:
     log = "\n".join(clean_line(l) for l in gh.job_log(owner, repo, job["id"]).splitlines()[-30000:])
     failed_steps = [s["name"] for s in job.get("steps", []) if s.get("conclusion") == "failure"]
     found = find(log, job["name"], failed_steps)
     status = base_status(owner, repo, run, job["name"], base_branch)
     others = others_status(owner, repo, run, job["name"]) if status is None else {}
-    result = decide(found, files, status, others)
+    sib = siblings(all_jobs or [], job)
+    result = decide(found, files, status, others, sib)
     return {
         "workflow": run["name"],
         "job": job["name"],
@@ -82,6 +113,7 @@ def analyse_job(owner, repo, run, job, files, base_branch) -> dict:
         "failed_steps": failed_steps,
         "base_status": status,
         "others": others,
+        "siblings": sib,
         "found": found,
         **result,
     }
@@ -119,14 +151,21 @@ def analyse_pr(url: str) -> dict:
     runs = gh.runs_for_sha(owner, repo, sha)
     running = sum(1 for r in runs if r.get("status") != "completed")
     failed_runs = [r for r in runs if r.get("conclusion") == "failure"]
-    pairs = []
+    pairs, jobs_by_run = [], {}
     for run in failed_runs:
-        for job in gh.failed_jobs(owner, repo, run["id"]):
-            pairs.append((run, job))
+        jobs_by_run[run["id"]] = gh.all_jobs(owner, repo, run["id"])
+        latest = {}
+        for j in jobs_by_run[run["id"]]:
+            if j["name"] not in latest or j.get("run_attempt", 1) > latest[j["name"]].get("run_attempt", 1):
+                latest[j["name"]] = j
+        for job in latest.values():
+            if job.get("conclusion") == "failure":
+                pairs.append((run, job))
     total_failed = len(pairs)
     pairs = pairs[:MAX_JOBS]
     with ThreadPoolExecutor(max_workers=4) as ex:
-        jobs = list(ex.map(lambda p: _safe(owner, repo, p[0], p[1], files, pr["base"]["ref"]), pairs))
+        jobs = list(ex.map(lambda p: _safe(owner, repo, p[0], p[1], files, pr["base"]["ref"],
+                                           jobs_by_run[p[0]["id"]]), pairs))
     jobs.sort(key=lambda j: ORDER.index(j["verdict"]))
     result = {
         "repo": f"{owner}/{repo}",
@@ -148,9 +187,9 @@ def analyse_pr(url: str) -> dict:
     return result
 
 
-def _safe(owner, repo, run, job, files, base_branch):
+def _safe(owner, repo, run, job, files, base_branch, all_jobs=None):
     try:
-        return analyse_job(owner, repo, run, job, files, base_branch)
+        return analyse_job(owner, repo, run, job, files, base_branch, all_jobs)
     except gh.GitHubError as e:
         return {"workflow": run["name"], "job": job["name"], "job_url": job.get("html_url", ""),
                 "failed_steps": [], "base_status": None, "found": None, "verdict": "unknown",

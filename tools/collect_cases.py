@@ -18,7 +18,7 @@ from laal_batti import github as gh  # noqa: E402
 from laal_batti.analyze import others_status  # noqa: E402
 from laal_batti.logs import clean_line  # noqa: E402
 
-OUT = pathlib.Path(__file__).resolve().parents[1] / "data" / "raw"
+OUT = pathlib.Path(__file__).resolve().parents[1] / "data" / "raw"  # all cases; batches are listed in data/batch_*.txt
 REPOS = [
     "sympy/sympy", "apache/airflow", "pandas-dev/pandas", "pydantic/pydantic",
     "projectmesa/mesa", "apache/iceberg-python", "astropy/astropy", "matplotlib/matplotlib",
@@ -26,7 +26,7 @@ REPOS = [
     "Automattic/mongoose", "vitejs/vite", "prettier/prettier", "apache/superset",
     "huggingface/transformers", "pytest-dev/pytest", "psf/black",
 ]
-PER_REPO = 7
+PER_REPO = 5
 
 
 def find_pr(owner: str, repo: str, sha: str) -> int | None:

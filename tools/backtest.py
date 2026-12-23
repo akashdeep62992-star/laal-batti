@@ -34,7 +34,7 @@ def run(label_file="labels.json"):
             continue
         c = json.loads(p.read_text(encoding="utf-8"))
         f = find(c["log"], c["job_name"], c.get("failed_steps"))
-        d = decide(f, c["files"], c.get("base_job_conclusion"), c.get("others"))
+        d = decide(f, c["files"], c.get("base_job_conclusion"), c.get("others"), c.get("siblings"))
         rows.append({"id": cid, "repo": c["repo"], "pr": c["pr"], "job": c["job_name"], "truth": lab["label"],
                      "got": GROUP[d["verdict"]], "verdict": d["verdict"], "conf": d["confidence"],
                      "note": lab.get("note", "")})

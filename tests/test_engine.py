@@ -150,3 +150,39 @@ def test_changes_md_rule():
 def test_closed_pr_checkout_is_infra():
     f = find(log("fatal: couldn't find remote ref refs/pull/71151/merge", cmd="git fetch"))
     assert decide(f, ["src/x.py"], None)["verdict"] == "infra"
+
+
+def test_real_failing_step_wins_over_warning_errors():
+    text = "\n".join(["##[group]Run actions/checkout@v6", "##[error]error: failed to encode 'x.inc'",
+                      "##[group]Run make lint", "doc/a.rst:12: line too long",
+                      "##[error]Process completed with exit code 2."])
+    f = find(text)
+    assert f["step"] == "make lint"
+    assert decide(f, ["doc/a.rst"], "success")["verdict"] == "yours"
+
+
+def test_commit_message_rule():
+    f = find(log("Commit abc must end with a period.", cmd="check commits"))
+    assert decide(f, ["x.py"], "success")["verdict"] == "rule"
+
+
+def test_runner_missing_tool_is_infra():
+    f = find(log("line 6: unzip: command not found", cmd="install ccache"))
+    assert decide(f, ["x.py"], "failure")["verdict"] == "infra"
+
+
+def test_prerelease_job_failure_elsewhere_is_not_yours():
+    f = find(log("FAILED pkg/tests/test_hits.py::test_hits - FutureWarning: seed"), "prerelease (ubuntu, py315)")
+    d = decide(f, ["pkg/other.py"], "success")
+    assert d["verdict"] == "main"
+
+
+def test_durations_line_is_not_evidence():
+    f = find(log("0.64s call     pkg/tests/test_core.py::test_a", "FAILED pkg/tests/test_b.py::test_b - x"))
+    assert decide(f, ["pkg/tests/test_core.py"], "success")["verdict"] != "yours"
+
+
+def test_one_of_many_matrix_jobs_failing_elsewhere_is_flaky():
+    f = find(log("FAILED pkg/tests/test_b.py::test_b - AssertionError"))
+    d = decide(f, ["pkg/core.py"], "success", None, {"total": 6, "failed": 1, "earlier_attempt_passed": False})
+    assert d["verdict"] == "flaky"

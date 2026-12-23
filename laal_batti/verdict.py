@@ -59,7 +59,8 @@ def touches(path: str, changed: list[str]) -> str:
     return ""
 
 
-NOISE = re.compile(r"^(SKIPPED|XPASS|XFAIL|PASSED|ok\b|\[command\]|hint:)")
+NOISE = re.compile(r"^(SKIPPED|XPASS|XFAIL|PASSED|ok\b|\[command\]|hint:|[\d.]+s (?:call|setup|teardown)\b|"
+                   r"[\w./-]+(?:::\S+)?: \d+ warnings?$|[\w./-]+::\S+ PASSED)")
 MODULE = re.compile(r"(?:module|No module named|from|import|cannot import name \S+ from) '?\"?([a-zA-Z_][\w]*(?:\.[a-zA-Z_]\w*)+)")
 
 
@@ -89,7 +90,8 @@ def mentions(lines: list[str], changed: list[str]) -> list[dict]:
     return out
 
 
-def decide(found: dict, changed: list[str], base_status: str | None, others: dict | None = None) -> dict:
+def decide(found: dict, changed: list[str], base_status: str | None, others: dict | None = None,
+           sib: dict | None = None) -> dict:
     """found: output of parse.find; changed: files in the PR; base_status: same job on base branch;
     others: {"checked": n, "failing": k} for the same job on other recent PRs (optional)."""
     reasons: list[str] = []
@@ -174,6 +176,21 @@ def decide(found: dict, changed: list[str], base_status: str | None, others: dic
                 reasons.append("You changed: " + ", ".join(dep_files))
                 return _out("yours", "medium", reasons, hits, frame_hits, found)
         return _out("infra", "medium", reasons, hits, frame_hits, found)
+
+    if found.get("prerelease_job") and code_findings:
+        reasons.append("This job tests against pre-release / nightly versions of dependencies, and the failure is in "
+                       "code your PR did not touch: most likely an upstream change, not yours.")
+        return _out("main", "medium", reasons, hits, frame_hits, found)
+
+    sib = sib or {}
+    if sib.get("earlier_attempt_passed"):
+        reasons.append("This same job passed in an earlier attempt on the same commit, so it is flaky, "
+                       "and the failure is in code your PR did not touch.")
+        return _out("flaky", "high", reasons, hits, frame_hits, found)
+    if sib.get("total", 0) >= 3 and sib.get("failed", 0) == 1 and code_findings:
+        reasons.append(f"Only this one of {sib['total']} versions of the job (other OS/Python/Node) failed, "
+                       "and the failure is in code your PR did not touch: likely flaky or platform-specific.")
+        return _out("flaky", "medium", reasons, hits, frame_hits, found)
 
     if found["flaky_hint"] and code_findings:
         if "mark.flaky" in found["flaky_hint"] or "@flaky" in found["flaky_hint"]:

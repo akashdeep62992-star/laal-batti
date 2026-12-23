@@ -98,6 +98,12 @@ def failed_jobs(owner: str, repo: str, run_id: int) -> list[dict]:
     return [j for j in data.get("jobs", []) if j.get("conclusion") == "failure"]
 
 
+def all_jobs(owner: str, repo: str, run_id: int) -> list[dict]:
+    """Jobs of every attempt of a run (each job has run_attempt)."""
+    data = get(f"/repos/{owner}/{repo}/actions/runs/{run_id}/jobs?filter=all&per_page=100")
+    return data.get("jobs", [])
+
+
 def job_log(owner: str, repo: str, job_id: int) -> str:
     return _request(f"/repos/{owner}/{repo}/actions/jobs/{job_id}/logs", raw=True, timeout=60)
 

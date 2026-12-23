@@ -35,6 +35,9 @@ GENERATED = re.compile(r"((?:generated|lock ?file|stubs?|docs?|schema|snapshots?
 COVERAGE_FAIL = re.compile(r"(Required test coverage of [\d.]+% not reached|fail[_-]under|Coverage failure|"
                            r"coverage (?:is )?(?:below|less than)|Jest: \"global\" coverage threshold)", re.I)
 COVERAGE_ROW = re.compile(r"^([\w./-]+\.(?:py|[jt]sx?))\s+\d+\s+(\d+)\s+(?:\d+\s+\d+\s+)?(\d+)%\s*(.*)$")
+GENERIC_LOC = re.compile(r"^(?:-->\s*|error\[[\w-]+\]:?\s*)?([\w./-]+\.(?:py|pyi|rst|md|txt|toml|ya?ml|[jt]sx?|c|h|cpp|rs|go)):(\d+)(?::\d+)?(?::|\s|$)")
+PRERELEASE_JOB = re.compile(r"(pre-?release|nightly|\bdev(?:el)? deps|bleeding|upstream|\bHEAD\b|-pre\b|\bpre\b|"
+                            r"latest deps|main branch of)", re.I)
 RUN_CMD = re.compile(r"""run [`"']([^`"']{3,80})[`"']""", re.I)
 RUFF_FLAKE = re.compile(r"^([\w./-]+\.pyi?):(\d+):(\d+): ([A-Z]{1,4}\d{2,4})\b:? ?(.*)$")
 RUFF_NEW = re.compile(r"^\s*-->\s*([\w./-]+\.pyi?):(\d+):(\d+)")
@@ -66,6 +69,12 @@ RULES = [
      "title", "Rename the PR title to the format the project wants"),
     (re.compile(r"(missing (?:required )?label|label(?:s)? (?:is|are) required|needs a label)", re.I),
      "label", "A maintainer label is missing; ask a maintainer or add it"),
+    (re.compile(r"(commit messages? (?:must|should|is missing|are missing|format)|must end with a period|"
+                r"commit subject|Signed-off-by trailer|banned trailer|Co-authored-by.*(?:not allowed|banned)|"
+                r"Generated with \[?Claude|trailer)", re.I),
+     "commit-message", "Reword your commit message(s) the way the project asks, then force-push"),
+    (re.compile(r"(checklist|checkbox|PR template|pull request template|unchecked)", re.I),
+     "template", "Fill in / tick the PR template checklist in the PR description"),
     (re.compile(r"(cannot be merged because it has .*label|DO NOT MERGE|do-not-merge|blocked by label)", re.I),
      "blocking-label", "A blocking label is on the PR (e.g. DO NOT MERGE); it clears when a maintainer removes it"),
     (re.compile(r"(milestone)", re.I), "milestone", "A maintainer has to set the milestone; nothing to change in your code"),
@@ -83,6 +92,9 @@ INFRA = [
     (re.compile(r"(rate limit|toomanyrequests|429 Too Many Requests|API rate limit exceeded|HTTP Error 50[234]|"
                 r"\b50[234] (?:Bad Gateway|Service Unavailable|Gateway Time-?out))", re.I),
      "service", "An outside service was down or rate-limited"),
+    (re.compile(r"(: command not found|Version [\d.]+ was not found in the local cache|is not installed on this runner|"
+                r"requires Clang|compiler .*not supported|unsupported compiler|toolchain .*mismatch)", re.I),
+     "runner-env", "The CI machine is missing a tool or has the wrong version (runner image changed)"),
     (re.compile(r"(couldn't find remote ref|fatal: reference is not a tree|refs/pull/\d+/merge.*not|"
                 r"Failed to FinalizeArtifact|Failed to CreateArtifact|Unexpected token '<'|upload-artifact.*(?:fail|error)|"
                 r"Artifact storage quota|(?:fetch|download)\w*[^\n]{0,80}(?:timed out|timeout))", re.I),
@@ -126,6 +138,10 @@ def failing_step(log: str) -> tuple[str, int, int]:
     """The step that ended with ##[error], else the last step."""
     lines = log.splitlines()
     parts = steps(log)
+    # the step that really failed ends with "Process completed with exit code"; other ##[error]s can be warnings
+    for cmd, a, b in reversed(parts):
+        if any(l.startswith("##[error]Process completed with exit code") for l in lines[a:b]):
+            return cmd, a, b
     for cmd, a, b in parts:
         if any(l.startswith("##[error]") for l in lines[a:b]):
             return cmd, a, b
@@ -223,6 +239,14 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
                 findings[-1]["run"] = cmd_m.group(1)
             break
 
+    for l in output:
+        st = ANNOT.sub("", l.strip())
+        if (m := GENERIC_LOC.match(st)) and not any(x["file"] == _norm(m.group(1)) and x["line"] == int(m.group(2))
+                                                    for x in findings):
+            add("lint", "checker", m.group(1), m.group(2), "", st[:200])
+        if len(findings) >= 40:
+            break
+
     # Python tracebacks: last exception + frames inside the repo
     frames = [(_norm(m.group(1)), int(m.group(2))) for l in region for m in [PY_FRAME.search(l)] if m]
     frames = [f for f in frames if f[0]]
@@ -256,6 +280,7 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
     return {
         "step": cmd[:200],
         "step_kind": step_kind,
+        "prerelease_job": bool(PRERELEASE_JOB.search(job_name)),
         "findings": findings[:40],
         "frames": _dedupe(frames)[-12:],
         "node_frames": _dedupe(node_frames)[-12:],
