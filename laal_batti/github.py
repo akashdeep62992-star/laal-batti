@@ -8,6 +8,8 @@ import http.client
 import json
 import os
 import re
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -63,8 +65,24 @@ def _request(path: str, raw: bool = False, timeout: int = 30):
     return json.loads(body)
 
 
+_cache: dict[str, tuple[float, object]] = {}
+_lock = threading.Lock()
+CACHE_TTL = 120  # seconds; jobs of the same workflow ask the same questions
+
+
 def get(path: str):
-    return _request(path)
+    """GET JSON with a short cache, so parallel job checks don't repeat the same calls."""
+    now = time.time()
+    with _lock:
+        hit = _cache.get(path)
+        if hit and now - hit[0] < CACHE_TTL:
+            return hit[1]
+    data = _request(path)
+    with _lock:
+        if len(_cache) > 2000:
+            _cache.clear()
+        _cache[path] = (now, data)
+    return data
 
 
 def parse_pr_url(url: str) -> tuple[str, str, int]:

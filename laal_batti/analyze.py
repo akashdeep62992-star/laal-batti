@@ -99,11 +99,17 @@ def siblings(all_jobs: list[dict], job: dict) -> dict:
 
 
 def analyse_job(owner, repo, run, job, files, base_branch, all_jobs=None) -> dict:
-    log = "\n".join(clean_line(l) for l in gh.job_log(owner, repo, job["id"]).splitlines()[-30000:])
+    # the log, the base-branch status and the other-PRs status are independent: fetch them together
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_log = ex.submit(gh.job_log, owner, repo, job["id"])
+        f_base = ex.submit(base_status, owner, repo, run, job["name"], base_branch)
+        f_others = ex.submit(others_status, owner, repo, run, job["name"])
+        raw = f_log.result()
+        status = f_base.result()
+        others = f_others.result() if status is None else {}
+    log = "\n".join(clean_line(l) for l in raw.splitlines()[-30000:])
     failed_steps = [s["name"] for s in job.get("steps", []) if s.get("conclusion") == "failure"]
     found = find(log, job["name"], failed_steps)
-    status = base_status(owner, repo, run, job["name"], base_branch)
-    others = others_status(owner, repo, run, job["name"]) if status is None else {}
     sib = siblings(all_jobs or [], job)
     result = decide(found, files, status, others, sib)
     return {
@@ -163,7 +169,7 @@ def analyse_pr(url: str) -> dict:
                 pairs.append((run, job))
     total_failed = len(pairs)
     pairs = pairs[:MAX_JOBS]
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=6) as ex:
         jobs = list(ex.map(lambda p: _safe(owner, repo, p[0], p[1], files, pr["base"]["ref"],
                                            jobs_by_run[p[0]["id"]]), pairs))
     jobs.sort(key=lambda j: ORDER.index(j["verdict"]))

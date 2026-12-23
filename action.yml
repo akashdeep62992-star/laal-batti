@@ -1,0 +1,26 @@
+name: Laal Batti
+description: When CI fails on a pull request, comment whose problem it is (your change, a project rule, or not your fault).
+branding:
+  icon: alert-octagon
+  color: red
+inputs:
+  github-token:
+    description: Token that can read Actions logs and write PR comments (the default GITHUB_TOKEN works).
+    default: ${{ github.token }}
+  app-url:
+    description: Optional link to a hosted Laal Batti for the full report.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        LAAL_BATTI_URL: ${{ inputs.app-url }}
+        PYTHONUTF8: "1"
+      # standard library only: nothing to install, and the PR's code is never checked out or run
+      run: python -m laal_batti.cli --comment
+      working-directory: ${{ github.action_path }}
