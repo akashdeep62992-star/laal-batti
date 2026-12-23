@@ -1,0 +1,222 @@
+{
+ "Automattic__mongoose__148641668471": {
+  "label": "PR",
+  "note": "TS2345 errors in test/types/schema.test.ts lines testing castFunction types the PR added"
+ },
+ "Automattic__mongoose__149511987712": {
+  "label": "PR",
+  "note": "Model.namespace type dropped during PR's merge of 10.0; next commit 'add back Model.namespace() type dropped during merge'"
+ },
+ "Automattic__mongoose__152126998840": {
+  "label": "PR",
+  "note": "eslint no-redeclare 'dollarPrefixedAliases' in test/types/document.test.ts which the PR edited"
+ },
+ "Automattic__mongoose__152721191943": {
+  "label": "PR",
+  "note": "eslint no-trailing-spaces in two test files the PR edited"
+ },
+ "Automattic__mongoose__156365840881": {
+  "label": "PR",
+  "note": "assertion in test/helpers/aggregate.test.js (PR-edited) on discriminator $match the PR changes; base green"
+ },
+ "apache__airflow__157940085481": {
+  "label": "PR",
+  "note": "ecs executor test broke from PR's autospec on Stats mock; next commit 'fix' reverts autospec there"
+ },
+ "apache__airflow__158099639829": {
+  "label": "PR",
+  "note": "test_postgres.py (edited by PR adding mock specs) failed 'expected call not found'; followed by fix commits"
+ },
+ "apache__airflow__158133152198": {
+  "label": "NOT",
+  "note": "docs-only PR; failure is databricks test_unity_mcp in LowestDeps job, same failure in unrelated PR 79647"
+ },
+ "apache__airflow__158186314236": {
+  "label": "NOT",
+  "note": "PR edits common.ai tests; failure is databricks test_unity_mcp in LowestDeps, same failure in docs-only PR 79455"
+ },
+ "apache__airflow__158198202287": {
+  "label": "NOT",
+  "note": "gradle wrapper download timed out (SocketTimeout in Install.forceFetch), network"
+ },
+ "apache__airflow__158224037849": {
+  "label": "NOT",
+  "note": "check-default-configuration crashed on segment provider get_provider_info AttributeError; PR only touches fab"
+ },
+ "apache__airflow__158333255015": {
+  "label": "PR",
+  "note": "source tarball verify: PR-added java-sdk/AGENTS.md is export-ignored so tarball differs from tag"
+ },
+ "apache__superset__158267795198": {
+  "label": "PR",
+  "note": "messages.pot (edited by PR) still has 'Date arithmetic out of range' which PR removed from source; base green"
+ },
+ "apache__superset__158283427291": {
+  "label": "PR",
+  "note": "100% coverage gate: uncovered lines 5335-5390 in parse.py fall in the block the PR added"
+ },
+ "apache__superset__158292456794": {
+  "label": "PR",
+  "note": "test_tool_error_text flags execute_sql.py:126 ex.message, the file and handler the PR changed"
+ },
+ "apache__superset__158306699900": {
+  "label": "PR",
+  "note": "mypy list-item error in tests/unit_tests/models/helpers_test.py:9083, a file the PR edited"
+ },
+ "apache__superset__158329156244": {
+  "label": "NOT",
+  "note": "runner received shutdown signal (exit 143) mid test run; all visible tests PASS"
+ },
+ "apache__superset__158366309687": {
+  "label": "NOT",
+  "note": "docs yarn typecheck errors in GitHubButton/Card files not touched; same job red on 5/5 other recent PRs"
+ },
+ "apache__superset__158373102789": {
+  "label": "NOT",
+  "note": "docs yarn typecheck errors in GitHubButton/Card files not touched; same job red on 5/5 other recent PRs"
+ },
+ "astropy__astropy__157146397466": {
+  "label": "NOT",
+  "note": "remote-data name_resolve tests timed out reaching Sesame servers; same job failing on base"
+ },
+ "astropy__astropy__157753251505": {
+  "label": "PR",
+  "note": "segfault in hcompress compressed-image test after PR upgraded CFITSIO hdecompress code; next commit adds compatibility patch"
+ },
+ "astropy__astropy__158001706110": {
+  "label": "RULE",
+  "note": "milestone_checker: a maintainer needs to set the milestone"
+ },
+ "huggingface__transformers__158101281925": {
+  "label": "PR",
+  "note": "repo consistency check wants zonos3_small_wave_encoder auto mapping entries for the PR's new config"
+ },
+ "huggingface__transformers__158130329208": {
+  "label": "NOT",
+  "note": "only failure is zonos3_small test_generate_continue_from_cache; PR changes wav2vec2-family outputs which zonos3_small does not use"
+ },
+ "matplotlib__matplotlib__157371896535": {
+  "label": "RULE",
+  "note": "'Do Not Merge' workflow fails because PR carries a blocking label (needs comment/discussion etc.)"
+ },
+ "matplotlib__matplotlib__157394605915": {
+  "label": "NOT",
+  "note": "setuptools_scm failed in meson build on Windows conda; base branch failing and 4/5 other PRs red"
+ },
+ "matplotlib__matplotlib__157967953950": {
+  "label": "NOT",
+  "note": "all 8 failures are PyQt5 interactive-backend subprocess tests on macOS; PR changes inset clipping"
+ },
+ "matplotlib__matplotlib__158138488653": {
+  "label": "NOT",
+  "note": "all failures are PyQt5 interactive-backend subprocess tests; PR changes FixedLocator"
+ },
+ "matplotlib__matplotlib__158255711976": {
+  "label": "NOT",
+  "note": "PyQt5 interactive-backend failures on ubuntu; PR only touches macOS legacy backend; 2/5 other PRs red"
+ },
+ "matplotlib__matplotlib__158377892071": {
+  "label": "NOT",
+  "note": "PyQt5 interactive-backend failures; PR changes 3D tick direction; 3/5 other PRs red"
+ },
+ "matplotlib__matplotlib__158387377998": {
+  "label": "PR",
+  "note": "ruff E501 line too long in blitting.py:90, the docstring the PR added"
+ },
+ "open-telemetry__opentelemetry-python-contrib__156918792800": {
+  "label": "PR",
+  "note": "generate check: bootstrap_gen.py out of date because the bump changed the django requirement in instrumentation pyproject"
+ },
+ "open-telemetry__opentelemetry-python-contrib__156918793141": {
+  "label": "PR",
+  "note": "setuptools bump to 84 removed pkg_resources; docs autodoc import of pyramid fails with No module named pkg_resources"
+ },
+ "open-telemetry__opentelemetry-python-contrib__157882922251": {
+  "label": "PR",
+  "note": "celery docker test sees extra error.type attribute, which this PR starts recording"
+ },
+ "open-telemetry__opentelemetry-python-contrib__157922614585": {
+  "label": "NOT",
+  "note": "uv could not resolve: core main (1.47 dev) vs release-branch 0.66b3 pins; passed on an empty 'Retrigger CI' commit"
+ },
+ "open-telemetry__opentelemetry-python-contrib__158319833178": {
+  "label": "RULE",
+  "note": "changelog job: no .changelog fragment for this PR"
+ },
+ "open-telemetry__opentelemetry-python-contrib__158328339708": {
+  "label": "RULE",
+  "note": "changelog job: no .changelog fragment; next commit 'Add changelog entry' adds .changelog/5544.fixed"
+ },
+ "pandas-dev__pandas__158139960726": {
+  "label": "NOT",
+  "note": "post-close cache cleanup job got HTTP 403 deleting caches (token permission), unrelated to code"
+ },
+ "pandas-dev__pandas__158185177052": {
+  "label": "PR",
+  "note": "SyntaxError non-printable U+00A0 in pandas/core/indexes/base.py:9199, a file the PR edited"
+ },
+ "prettier__prettier__157506850430": {
+  "label": "PR",
+  "note": "autofix.ci had to regenerate flow-estree.d.ts header for the flow-parser version this PR bumped; autofix commit followed"
+ },
+ "prettier__prettier__157522507869": {
+  "label": "PR",
+  "note": "format snapshot/test failures after the Oxc parser bump; next commit 'Fix tests' updates oxc.js and snapshots"
+ },
+ "sympy__sympy__157272720246": {
+  "label": "PR",
+  "note": "Sphinx ref warning in find_simple_recurrence docstring in guess.py, which the PR edited"
+ },
+ "sympy__sympy__157305307450": {
+  "label": "PR",
+  "note": "test_curve_normalized fails with unexpanded 2*(2*s-3), direct result of removing 2-arg Mul expansion; test_is_convex_periodic also fails on master"
+ },
+ "sympy__sympy__157443782049": {
+  "label": "NOT",
+  "note": "only failure is test_is_convex_periodic, which also failed on master Pyodide runs at that time"
+ },
+ "sympy__sympy__157918305549": {
+  "label": "RULE",
+  "note": "Check Authors: bin/mailmap_check.py says author lines must be added to .mailmap"
+ },
+ "sympy__sympy__157919162543": {
+  "label": "RULE",
+  "note": "Check Authors: bin/mailmap_check.py says author lines must be added to .mailmap"
+ },
+ "sympy__sympy__158009143096": {
+  "label": "PR",
+  "note": "ruff F821 undefined name G in sympy/physics/hep/gamma_matrices.py, the only file the PR edits"
+ },
+ "sympy__sympy__158013377941": {
+  "label": "PR",
+  "note": "ruff W292 no newline at end of sympy/solvers/tests/test_solvers.py, which the PR edited"
+ },
+ "vitejs__vite__158267906145": {
+  "label": "NOT",
+  "note": "server-runtime.spec.ts SSR asset URL assertion fails; PR only touches preview.ts compression; passes on later main merges"
+ },
+ "vitejs__vite__158300083110": {
+  "label": "PR",
+  "note": "oxfmt diff on the PR's own .changeset file (line endings), format check fails"
+ },
+ "vitejs__vite__158316050288": {
+  "label": "PR",
+  "note": "build regenerated packages/vite/LICENSE.md adding cssesc, pulled in by the PR; next commit 'chore: update license' fixes it"
+ },
+ "vitejs__vite__158335171450": {
+  "label": "NOT",
+  "note": "assets playground new URL tests lost page context (navigation) only on node-22 serve; other 5 OS/node jobs green; same flaky assets failure in PR 24560"
+ },
+ "vitejs__vite__158403997601": {
+  "label": "UNSURE",
+  "note": "1 unnamed test failed in bundled-dev serve on node-20 only (vitest reporter crashed with Map.groupBy); other 5 jobs green"
+ },
+ "vitejs__vite__158407358347": {
+  "label": "PR",
+  "note": "63 failed suites in bundled-dev serve on all 6 OS/node jobs after PR refactors bundled-dev HMR client IDs"
+ },
+ "vitejs__vite__158407729333": {
+  "label": "NOT",
+  "note": "assets playground new URL tests failing only on node-22 serve; other 5 jobs green; same flaky failure in unrelated PR 23772"
+ }
+}

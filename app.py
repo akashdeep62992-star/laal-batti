@@ -13,6 +13,7 @@ from laal_batti import analyze, explain, github, steps
 from laal_batti.parse import find
 from laal_batti.verdict import decide
 
+explain._load_dotenv()  # local .env (GITHUB_TOKEN, ADAPTION_API_KEY); on Render these are real env vars
 ROOT = Path(__file__).resolve().parent
 SAMPLES = ROOT / "data" / "samples"
 app = FastAPI(title="Laal Batti")
@@ -68,8 +69,9 @@ def samples():
     out = []
     for p in _sample_files():
         c = json.loads(p.read_text(encoding="utf-8"))
+        r = replay(c)["jobs"][0]
         out.append({"id": p.stem, "repo": c["repo"], "pr": c["pr"], "title": c["pr_title"],
-                    "job": c["job_name"], "label": c.get("label_note", "")})
+                    "job": c["job_name"], "light": r["light"], "verdict": r["verdict"]})
     return out
 
 
@@ -84,11 +86,12 @@ def sample(sid: str, request: Request):
 def replay(case: dict) -> dict:
     """Run the real engine on a saved case (log, PR files, base status), no GitHub calls."""
     found = find(case["log"], case["job_name"], case.get("failed_steps"))
-    res = decide(found, case["files"], case.get("base_job_conclusion"))
+    res = decide(found, case["files"], case.get("base_job_conclusion"), case.get("others"))
     owner, repo = case["repo"].split("/")
     job = {"workflow": case["workflow"], "job": case["job_name"],
            "job_url": f"https://github.com/{case['repo']}/actions/runs/{case['run_id']}/job/{case['job_id']}",
            "failed_steps": case.get("failed_steps", []), "base_status": case.get("base_job_conclusion"),
+           "others": case.get("others") or {},
            "found": found, **res}
     return {"repo": case["repo"], "number": case["pr"], "title": case["pr_title"],
             "url": f"https://github.com/{case['repo']}/pull/{case['pr']}", "author": "",

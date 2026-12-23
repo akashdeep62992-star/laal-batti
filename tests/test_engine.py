@@ -27,10 +27,10 @@ def test_test_file_maps_to_changed_module():
     assert touches("pkg/tests/test_utils.py", ["other/utils.py"]) == ""  # too generic a name
 
 
-def test_failure_elsewhere_with_green_base_is_indirect():
+def test_failure_elsewhere_with_green_base_is_unclear_not_a_guess():
     f = find(log("FAILED pkg/tests/test_other.py::test_x - KeyError: 'a'"))
     d = decide(f, ["pkg/core.py"], "success")
-    assert d["verdict"] == "indirect"
+    assert d["verdict"] == "elsewhere" and d["light"] == "grey"
 
 
 def test_failure_elsewhere_with_red_base_is_main():
@@ -118,3 +118,9 @@ def test_post_job_cleanup_is_not_part_of_the_failure():
     text = log("FAILED pkg/tests/test_core.py::test_a - assert 1") + "\nPost job cleanup.\nfatal: unable to access x"
     f = find(text)
     assert f["infra"] == []
+
+
+def test_annotation_prefixed_tsc_error():
+    f = find(log("##[error]test/types/schema.test.ts(2467,24): error TS2345: Argument of type 'X'", cmd="npm run tsc"))
+    x = f["findings"][0]
+    assert (x["tool"], x["file"], x["line"]) == ("tsc", "test/types/schema.test.ts", 2467)

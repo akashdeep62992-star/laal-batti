@@ -40,9 +40,10 @@
   <section class="legend">
     <h2>What the lights mean</h2>
     <ul>
-      <li><b class="dot red"></b><strong>Red: your change.</strong> The failure points at files you changed, or your change broke code elsewhere.</li>
+      <li><b class="dot red"></b><strong>Red: your change.</strong> The failure points at files you changed (file and line, stack trace, or the error names them).</li>
       <li><b class="dot amber"></b><strong>Amber: a project rule.</strong> Changelog entry, authors file, PR title, sign-off. Not a bug, but you must do it.</li>
       <li><b class="dot green"></b><strong>Green: not your fault.</strong> Already broken on the base branch, a CI machine hiccup, or a flaky test. Re-run or wait, don't rewrite your code.</li>
+      <li><b class="dot grey"></b><strong>Grey: unclear.</strong> It fails in code you didn't touch and we can't prove whose it is, so we say so and tell you how to check.</li>
     </ul>
     <p class="small">Rules decide the light, not AI. AI only explains the error in plain words, and its answer is
       dropped if it names a file that is not in the log or your PR.</p>

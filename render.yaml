@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: laal-batti
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: PYTHONUTF8
+        value: "1"
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: ADAPTION_API_KEY
+        sync: false

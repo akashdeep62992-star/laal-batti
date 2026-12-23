@@ -30,7 +30,8 @@ function renderJob(j) {
   return `<article class="job ${j.light}">
     <h3>${esc(j.title)} <span class="pill ${j.light}">${esc(j.confidence)} confidence</span></h3>
     <div class="jobname">${esc(j.workflow)} › <a href="${esc(j.job_url)}" target="_blank" rel="noopener">${esc(j.job)}</a>
-      ${found.step ? " · step: <code>" + esc(found.step.slice(0, 80)) + "</code>" : ""} · same job on base branch: <b>${base}</b></div>
+      ${found.step ? " · step: <code>" + esc(found.step.slice(0, 80)) + "</code>" : ""} · same job on base branch: <b>${base}</b>
+      ${j.others && j.others.checked ? ` · red on <b>${j.others.failing} of ${j.others.checked}</b> other recent PRs` : ""}</div>
     <ul class="reasons">${(j.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
     <div class="explain">
       <p><b>What failed:</b> ${esc(ex.what)}</p>
@@ -49,7 +50,7 @@ function renderJob(j) {
 
 const OVERALL = {
   yours: ["red", "Fix needed in your change"],
-  indirect: ["red", "Your change broke something elsewhere"],
+  elsewhere: ["grey", "Unclear: fails in code you didn't touch"],
   rule: ["amber", "A project rule needs you"],
   unknown: ["grey", "Could not tell for sure"],
   flaky: ["green", "Probably not your fault: re-run first"],

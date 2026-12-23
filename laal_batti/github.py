@@ -4,6 +4,7 @@ Reads a token from GITHUB_TOKEN. Public repos need it for job logs.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -55,6 +56,8 @@ def _request(path: str, raw: bool = False, timeout: int = 30):
         raise GitHubError(f"GitHub answered {e.code}") from e
     except urllib.error.URLError as e:
         raise GitHubError("Could not reach GitHub") from e
+    except (http.client.HTTPException, OSError) as e:  # cut-off downloads, resets
+        raise GitHubError("GitHub connection dropped, try again") from e
     if raw:
         return body.decode("utf-8", errors="replace")
     return json.loads(body)

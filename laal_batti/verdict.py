@@ -6,8 +6,8 @@ Verdicts:
   main     - the same job is already failing on the base branch (not your fault)
   infra    - the CI machine or an outside service failed (re-run it)
   flaky    - looks random (timeouts etc.) in code you did not touch (re-run it)
-  indirect - it fails in code you did not touch, but main is green: your change
-             probably broke something elsewhere (look at the traceback)
+  elsewhere - it fails in code you did not touch and main is not known to be red:
+              could be your change or not; we say so instead of guessing
   unknown  - not enough signal
 """
 from __future__ import annotations
@@ -21,10 +21,10 @@ TITLES = {
     "main": "Not your fault: already broken for everyone",
     "infra": "Not your fault: CI hiccup",
     "flaky": "Probably flaky: re-run first",
-    "indirect": "Your change broke something elsewhere",
+    "elsewhere": "Unclear: fails in code you didn't touch",
     "unknown": "Could not tell: read the log",
 }
-LIGHT = {"yours": "red", "indirect": "red", "rule": "amber", "main": "green", "infra": "green",
+LIGHT = {"yours": "red", "elsewhere": "grey", "rule": "amber", "main": "green", "infra": "green",
          "flaky": "green", "unknown": "grey"}
 
 
@@ -59,6 +59,7 @@ def touches(path: str, changed: list[str]) -> str:
     return ""
 
 
+NOISE = re.compile(r"^(SKIPPED|XPASS|XFAIL|PASSED|ok\b|\[command\]|hint:)")
 MODULE = re.compile(r"(?:module|No module named|from|import|cannot import name \S+ from) '?\"?([a-zA-Z_][\w]*(?:\.[a-zA-Z_]\w*)+)")
 
 
@@ -102,8 +103,10 @@ def decide(found: dict, changed: list[str], base_status: str | None, others: dic
         # stack frames must be in a changed file itself (no test<->module guessing)
         if any(c == path or path.endswith("/" + c) or c.endswith("/" + path) for c in changed):
             frame_hits.append({"file": path, "line": line})
-    code_findings = [f for f in found["findings"] if f["kind"] in ("test", "lint", "type", "format")]
-    named = [m for m in mentions(found.get("tail", []) + [found.get("exception", "")], changed)
+    code_findings = [f for f in found["findings"] if f["kind"] in ("test", "lint", "type", "format", "docs", "coverage")]
+    generated = [f for f in found["findings"] if f["kind"] == "generated"]
+    useful = [l for l in found.get("tail", []) if not NOISE.match(l.strip())]
+    named = [m for m in mentions(useful + [found.get("exception", "")], changed)
              if m["file"] not in {h["changed_file"] for h in hits} and m["file"] not in {h["file"] for h in frame_hits}]
     others = others or {}
     others_red = others.get("checked", 0) >= 2 and others.get("failing", 0) >= 2
@@ -134,6 +137,11 @@ def decide(found: dict, changed: list[str], base_status: str | None, others: dic
             return _out("yours", "medium", reasons, hits, frame_hits, found)
         return _out("yours", "high" if base_status == "success" else "medium", reasons, hits, frame_hits, found)
 
+    if generated and base_status != "failure" and not others_red:
+        g = generated[0]
+        reasons.append("Files generated from your change are out of date. The log says: \"" + g["message"] + "\"")
+        return _out("yours", "medium", reasons, hits, frame_hits, found)
+
     # 4. same job red on base branch -> not your fault
     if base_status == "failure":
         reasons.append("The same job failed on the base branch before your PR ran, and the failure "
@@ -147,6 +155,10 @@ def decide(found: dict, changed: list[str], base_status: str | None, others: dic
 
     if found["deps"]:
         reasons.append(f"Installing dependencies failed: \"{found['deps']}\"")
+        dep_files = [c for c in changed if posixpath.basename(c) in DEP_FILES or "requirements" in posixpath.basename(c)]
+        if dep_files and base_status != "failure" and not others_red:
+            reasons.append("Your PR changed dependency files: " + ", ".join(dep_files[:4]))
+            return _out("yours", "medium", reasons, hits, frame_hits, found)
         if base_status == "success":
             reasons.append("The base branch installs fine, so check dependency files your PR changed.")
             dep_files = [c for c in changed if posixpath.basename(c) in DEP_FILES]
@@ -163,9 +175,9 @@ def decide(found: dict, changed: list[str], base_status: str | None, others: dic
         where = sorted({f["file"] for f in code_findings if f["file"]})
         reasons.append("Fails in code your PR did not change" + (": " + ", ".join(where[:4]) if where else "") + ".")
         if base_status == "success":
-            reasons.append("The same job passes on the base branch, so your change most likely affects it.")
-            return _out("indirect", "medium", reasons, hits, frame_hits, found)
-        return _out("indirect", "low", reasons, hits, frame_hits, found)
+            reasons.append("The same job passed on the base branch, but in our tests that alone was a coin flip, "
+                           "so we don't guess.")
+        return _out("elsewhere", "low", reasons, hits, frame_hits, found)
 
     if found["infra"]:
         i = found["infra"][0]

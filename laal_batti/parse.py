@@ -10,6 +10,8 @@ import re
 
 from .logs import steps
 
+ANNOT = re.compile(r"^##\[(?:error|warning)\]")  # GitHub annotation prefix on tool output
+
 # ---------- tests ----------
 PYTEST_FAILED = re.compile(r"^(?:FAILED|ERROR) ([\w./-]+\.py)(?:::([\w\[\]./:, =-]+?))?(?: - (.*))?$")
 PY_FRAME = re.compile(r'File "([^"]+\.py)", line (\d+)')
@@ -17,13 +19,21 @@ PY_EXC = re.compile(r"^(?:E\s+)?((?:[A-Za-z_][\w.]*)?(?:Error|Exception|Failure|
 SYMPY_FAIL = re.compile(r"^_{5,} ([\w/.-]+\.py):(test_\w+) _{5,}$")
 UNITTEST_FAIL = re.compile(r"^(?:FAIL|ERROR): (test\w*) \(([\w.]+)\)")
 JEST_FAIL = re.compile(r"^\s*FAIL\s+([\w./@-]+\.(?:[jt]sx?|mjs|cjs|vue))")
-VITEST_FAIL = re.compile(r"^\s*(?:FAIL|×|✗)\s+([\w./@-]+\.(?:[jt]sx?|mjs|cjs))\s*(?:>\s*(.*))?")
+VITEST_FAIL = re.compile(r"^\s*(?:FAIL|×|✗)\s+(?:\S+\s+)?([\w./@-]+\.(?:[jt]sx?|mjs|cjs))\s*(?:>\s*(.*))?")
+VITEST_FRAME = re.compile(r"❯ ([\w./@-]+\.(?:[jt]sx?|mjs|cjs|vue)):(\d+):\d+")
 JEST_TEST = re.compile(r"^\s*● (.+)$")
 MOCHA_FAIL = re.compile(r"^\s*\d+\) (.+)$")
 MOCHA_COUNT = re.compile(r"^\s*(\d+) failing")
 NODE_FRAME = re.compile(r"at .*?\(?((?:/[^\s:()]+)|(?:[\w.-]+/[^\s:()]+)):(\d+):\d+\)?")
 
 # ---------- lint / types / format ----------
+SPHINX = re.compile(r"^([\w./-]+\.(?:rst|md|py|txt))(?::docstring of [\w.]+)?:(\d+): (?:WARNING|ERROR|CRITICAL): (.*)$")
+GENERATED = re.compile(r"((?:generated|lock ?file|stubs?|docs?|schema|snapshots?|changes?)[^\n]{0,40}(?:out of date|out-of-date|not up[- ]to[- ]date|outdated)"
+                       r"|(?:out of date|not up to date)[^\n]{0,60}(?:regenerate|re-run|run)\b)", re.I)
+COVERAGE_FAIL = re.compile(r"(Required test coverage of [\d.]+% not reached|fail[_-]under|Coverage failure|"
+                           r"coverage (?:is )?(?:below|less than)|Jest: \"global\" coverage threshold)", re.I)
+COVERAGE_ROW = re.compile(r"^([\w./-]+\.(?:py|[jt]sx?))\s+\d+\s+(\d+)\s+(?:\d+\s+\d+\s+)?(\d+)%\s*(.*)$")
+RUN_CMD = re.compile(r"""run [`"']([^`"']{3,80})[`"']""", re.I)
 RUFF_FLAKE = re.compile(r"^([\w./-]+\.pyi?):(\d+):(\d+): ([A-Z]{1,4}\d{2,4})\b:? ?(.*)$")
 RUFF_NEW = re.compile(r"^\s*-->\s*([\w./-]+\.pyi?):(\d+):(\d+)")
 RUFF_NEW_CODE = re.compile(r"^([A-Z]{1,4}\d{2,4}) (.*)$")
@@ -43,7 +53,7 @@ DIFF_FILE = re.compile(r"^(?:\+\+\+|---) (?:a/|b/)?([\w./-]+\.\w+)")
 RULES = [
     (re.compile(r"(news ?fragment|towncrier|newsfragments/|changelog entry|CHANGELOG|changes/\d+|release ?note)", re.I),
      "changelog", "Add the change-log / news entry this project asks for"),
-    (re.compile(r"(\.mailmap|AUTHORS|mailmap_check|not (?:found|listed) in .*authors)", re.I),
+    (re.compile(r"(\.mailmap|AUTHORS(?:\.\w+)? file|mailmap_check|not (?:found|listed) in .*authors)", re.I),
      "authors", "Add your name and email to the project's authors / .mailmap file"),
     (re.compile(r"(\bDCO\b|Signed-off-by)", re.I), "dco", "Sign your commits: git commit --amend -s, then force-push"),
     (re.compile(r"(\bCLA\b|contributor license agreement)", re.I), "cla", "Sign the project's CLA (link is in the PR checks)"),
@@ -51,6 +61,9 @@ RULES = [
      "title", "Rename the PR title to the format the project wants"),
     (re.compile(r"(missing (?:required )?label|label(?:s)? (?:is|are) required|needs a label)", re.I),
      "label", "A maintainer label is missing; ask a maintainer or add it"),
+    (re.compile(r"(cannot be merged because it has .*label|DO NOT MERGE|do-not-merge|blocked by label)", re.I),
+     "blocking-label", "A blocking label is on the PR (e.g. DO NOT MERGE); it clears when a maintainer removes it"),
+    (re.compile(r"(milestone)", re.I), "milestone", "A maintainer has to set the milestone; nothing to change in your code"),
     (re.compile(r"(PR description|pull request body|issue reference|Fixes #|linked issue)", re.I),
      "description", "Fill the PR description the way the template asks"),
 ]
@@ -65,6 +78,9 @@ INFRA = [
     (re.compile(r"(rate limit|toomanyrequests|429 Too Many Requests|API rate limit exceeded|HTTP Error 50[234]|"
                 r"\b50[234] (?:Bad Gateway|Service Unavailable|Gateway Time-?out))", re.I),
      "service", "An outside service was down or rate-limited"),
+    (re.compile(r"(Resource not accessible by integration|Bad credentials|must have admin rights|"
+                r"secrets? (?:are|is) not available|Input required and not supplied: (?:token|github-token))", re.I),
+     "permissions", "The workflow lacks a permission or secret (common on PRs from forks)"),
     (re.compile(r"(lost communication with the server|runner has received a shutdown signal|No space left on device|"
                 r"exceeded the maximum execution time|The operation was canceled|Killed\s*$|out of memory|"
                 r"MemoryError|exit code 137)", re.I),
@@ -75,7 +91,8 @@ INFRA = [
 
 DEPS = re.compile(r"(ResolutionImpossible|No matching distribution found|Could not find a version that satisfies|"
                   r"npm ERR! (?:code )?ERESOLVE|ERR_PNPM_|yarn.*(?:error|Couldn't find)|pip.*conflict|"
-                  r"ModuleNotFoundError: No module named)", re.I)
+                  r"ModuleNotFoundError: No module named|No module named '|No solution found when resolving|"
+                  r"requirements are unsatisfiable)", re.I)
 
 FLAKY_HINT = re.compile(r"(Failed: Timeout|TimeoutError|timed out after|Timed out waiting|\bflaky\b|"
                         r"xdist.*crash|worker '?\w+'? crashed|node down|Flaky test|exceeded timeout of \d+ ?ms)", re.I)
@@ -117,7 +134,8 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
             region = region[:k]
             break
     text = "\n".join(region)
-    tail = "\n".join([job_name, cmd] + [l for l in region if l.startswith("##[error]")] + region[-40:])
+    last = [l for l in region[-40:] if not l.startswith(("+", "-", " ", "\t")) or l.startswith(("- ", "-- "))]
+    tail = "\n".join([job_name, cmd] + [l for l in region if l.startswith("##[error]")] + last)
     findings: list[dict] = []
 
     def add(kind, tool, file="", line=0, test="", message=""):
@@ -130,7 +148,8 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
     eslint_file = ""
     ruff_code = ""
     for i, l in enumerate(region):
-        s = l.strip()
+        s = ANNOT.sub("", l.strip())
+        l = ANNOT.sub("", l)
         if m := PYTEST_FAILED.match(s):
             add("test", "pytest", m.group(1), 0, m.group(2) or "", m.group(3) or "")
         elif m := SYMPY_FAIL.match(s):
@@ -141,6 +160,8 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
             add("test", "jest", m.group(1))
         elif m := VITEST_FAIL.match(l):
             add("test", "vitest", m.group(1), 0, m.group(2) or "")
+        elif m := SPHINX.match(s):
+            add("docs", "sphinx", m.group(1), m.group(2), "", m.group(3))
         elif m := RUFF_FLAKE.match(s):
             add("lint", "ruff/flake8", m.group(1), m.group(2), "", f"{m.group(4)} {m.group(5)}")
         elif m := RUFF_NEW_CODE.match(s):
@@ -172,6 +193,19 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
             if m := DIFF_FILE.match(l.strip()):
                 add("format", "pre-commit", m.group(1), 0, "", "this file was reformatted by a hook")
 
+    if COVERAGE_FAIL.search(tail):
+        for l in region[-400:]:
+            if (m := COVERAGE_ROW.match(l.strip())) and int(m.group(2)) > 0:
+                add("coverage", "coverage", m.group(1), 0, "", f"{m.group(3)}% covered, missing: {m.group(4)[:80]}")
+        add("coverage", "coverage", "", 0, "", _line_of(region[-40:], COVERAGE_FAIL))
+    for l in region:
+        if m := GENERATED.search(l):
+            cmd_m = RUN_CMD.search(l)
+            add("generated", "generated-files", "", 0, "", l.strip()[:200])
+            if cmd_m:
+                findings[-1]["run"] = cmd_m.group(1)
+            break
+
     # Python tracebacks: last exception + frames inside the repo
     frames = [(_norm(m.group(1)), int(m.group(2))) for l in region for m in [PY_FRAME.search(l)] if m]
     frames = [f for f in frames if f[0]]
@@ -181,6 +215,7 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
             if not m.group(1).endswith("Warning"):
                 exc = f"{m.group(1)}: {m.group(2)}".strip(": ")
     node_frames = [(_norm(m.group(1)), int(m.group(2))) for l in region for m in [NODE_FRAME.search(l)] if m]
+    node_frames += [(_norm(m.group(1)), int(m.group(2))) for l in region for m in [VITEST_FRAME.search(l)] if m]
     node_frames = [f for f in node_frames if f[0] and "node_modules" not in f[0] and not f[0].startswith("node:")]
 
     rules = []
@@ -190,8 +225,8 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
             rules.append({"rule": code, "advice": advice, "evidence": body_hit or first_message(region)})
     infra = []
     for rx, code, what in INFRA:
-        if rx.search(text):
-            infra.append({"infra": code, "what": what, "evidence": _line_of(region, rx)})
+        if rx.search(tail):
+            infra.append({"infra": code, "what": what, "evidence": _line_of(region[-40:] + [l for l in region if l.startswith("##[error]")], rx)})
     deps = _line_of(region, DEPS) if DEPS.search(text) else ""
     body = [l for l in region if not l.startswith("##[group]Run") and "--timeout" not in l]
     flaky = _line_of(body, FLAKY_HINT)

@@ -11,7 +11,7 @@ from .parse import find
 from .verdict import decide
 
 MAX_JOBS = 6
-ORDER = ["yours", "indirect", "rule", "unknown", "flaky", "main", "infra"]  # most urgent first
+ORDER = ["yours", "rule", "elsewhere", "unknown", "flaky", "main", "infra"]  # most urgent first
 _cache: dict[tuple, tuple[float, dict]] = {}
 CACHE_SECONDS = 600
 CHECKS_PER_HOUR = 20

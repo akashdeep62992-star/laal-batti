@@ -44,6 +44,9 @@ def commands(job: dict) -> list[str]:
             cmds.append("npx tsc --noEmit")
         elif tool in ("jest", "vitest"):
             cmds.append(f"npx {tool} {'run ' if tool == 'vitest' else ''}{fl}")
+    for f in found.get("findings", []):
+        if f.get("run"):
+            cmds.append(f["run"] + "   # then commit the changed files")
     if any(f["tool"] == "pre-commit" for f in found.get("findings", [])):
         cmds.append("pre-commit run --all-files   # then commit the files it changed")
     out = []
@@ -59,9 +62,11 @@ def advice(job: dict) -> list[str]:
     found = job.get("found") or {}
     if v == "yours":
         return ["Run the commands below on your machine, fix, and push again."]
-    if v == "indirect":
-        return ["Your change passes its own files but breaks other code. Read the error below and "
-                "check what calls the code you changed.", "Run the failing test locally to see it."]
+    if v == "elsewhere":
+        return ["Re-run the failed job once. If it passes, it was flaky.",
+                "If it fails again: run the failing test locally on main and on your branch. "
+                "Fails only on your branch = your change; fails on both = not yours.",
+                "Check whether other open PRs show the same failure."]
     if v == "rule":
         return [r["advice"] + "." for r in found.get("rules", [])[:2]] or ["Follow the project's contributing guide."]
     if v == "main":
