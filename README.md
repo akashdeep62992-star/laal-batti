@@ -2,6 +2,8 @@
 
 **Your pull request's CI went red. Is it your fault?**
 
+**Live:** https://laal-batti.onrender.com (free hosting: the first visit after a quiet spell can take ~50 s to wake up) · **As a PR bot:** [docs/use-as-a-bot.md](docs/use-as-a-bot.md)
+
 Paste a GitHub pull request link. Laal Batti reads every failing GitHub Actions job, compares the failure with the
 files your PR changed and with the same job on the base branch and on other open PRs, and gives each job one light:
 
