@@ -1,0 +1,27 @@
+{
+ "repo": "open-telemetry/opentelemetry-python-contrib",
+ "pr": 5465,
+ "pr_title": "build(deps): bump django from 5.2.19 to 5.2.20",
+ "base": "main",
+ "head_sha": "7a3254e81a4fbd2d714a7554f93c78f032b78cf0",
+ "workflow": "CI",
+ "run_id": 50842701668,
+ "job_id": 156918792800,
+ "job_name": "misc / generate",
+ "failed_steps": [
+  "Check workflows are up to date"
+ ],
+ "files": [
+  "docs-requirements.txt",
+  "instrumentation/opentelemetry-instrumentation-django/pyproject.toml",
+  "uv.lock"
+ ],
+ "base_job_conclusion": "success",
+ "others": {
+  "checked": 5,
+  "failing": 0
+ },
+ "log": "##[group]Run git diff --exit-code || (echo 'Generated code is out of date, run \"tox -e generate\" and commit the changes in this PR.' && exit 1)\ngit diff --exit-code || (echo 'Generated code is out of date, run \"tox -e generate\" and commit the changes in this PR.' && exit 1)\nshell: /usr/bin/bash -e {0}\nenv:\n  CORE_REPO_SHA: main\n  CONTRIB_REPO_SHA: main\n  PIP_EXISTS_ACTION: w\n  pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64\n  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig\n  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64\n  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64\n  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64\n  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib\n  UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir\n  UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache\n##[endgroup]\ndiff --git a/opentelemetry-instrumentation/src/opentelemetry/instrumentation/bootstrap_gen.py b/opentelemetry-instrumentation/src/opentelemetry/instrumentation/bootstrap_gen.py\nindex af923e8..c173329 100644\n--- a/opentelemetry-instrumentation/src/opentelemetry/instrumentation/bootstrap_gen.py\n+++ b/opentelemetry-instrumentation/src/opentelemetry/instrumentation/bootstrap_gen.py\n@@ -26,7 +26,7 @@ libraries = [\n         \"library\": \"confluent-kafka >= 1.8.2, < 3.0.0\",\n         \"instrumentation\": \"opentelemetry-instrumentation-confluent-kafka==0.68b0.dev\",\n     },\n-    {\"library\": \"django >= 2.0\", \"instrumentation\": \"opentelemetry-instrumentation-django==0.68b0.dev\"},\n+    {\"library\": \"django>=5.2.20\", \"instrumentation\": \"opentelemetry-instrumentation-django==0.68b0.dev\"},\n     {\"library\": \"falcon >= 1.4.1, < 5.0.0\", \"instrumentation\": \"opentelemetry-instrumentation-falcon==0.68b0.dev\"},\n     {\"library\": \"fastapi ~= 0.92\", \"instrumentation\": \"opentelemetry-instrumentation-fastapi==0.68b0.dev\"},\n     {\"library\": \"flask >= 1.0\", \"instrumentation\": \"opentelemetry-instrumentation-flask==0.68b0.dev\"},\nGenerated code is out of date, run \"tox -e generate\" and commit the changes in this PR.\n##[error]Process completed with exit code 1.\nPost job cleanup.\n[command]/usr/bin/git version\ngit version 2.56.1\nTemporarily overriding HOME='/home/runner/work/_temp/9a2d37cd-13b4-46b6-a7cf-bf9eb487aff3' before making global git config changes\nAdding repository directory to the temporary git global config as a safe directory\n[command]/usr/bin/git config --global --add safe.directory /home/runner/work/opentelemetry-python-contrib/opentelemetry-python-contrib\n[command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n[command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\n[command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n[command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\n[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\nCleaning up orphan processes\n##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+ "label": "PR",
+ "label_note": "generate check: bootstrap_gen.py out of date because the bump changed the django requirement in instrumentation pyproject"
+}

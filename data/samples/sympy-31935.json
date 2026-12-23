@@ -1,0 +1,27 @@
+{
+ "repo": "sympy/sympy",
+ "pr": 31935,
+ "pr_title": "Use floating-point branches for Heaviside in Rust",
+ "base": "master",
+ "head_sha": "29eba95769f6092f821698f3a2cdc922f1a565d5",
+ "workflow": "test",
+ "run_id": 51135828960,
+ "job_id": 157918305549,
+ "job_name": "Check Authors",
+ "failed_steps": [
+  "Run bin/mailmap_check.py"
+ ],
+ "files": [
+  ".mailmap",
+  "sympy/printing/rust.py",
+  "sympy/printing/tests/test_rust.py"
+ ],
+ "base_job_conclusion": "success",
+ "others": {
+  "checked": 5,
+  "failing": 1
+ },
+ "log": "##[group]Run bin/mailmap_check.py\nbin/mailmap_check.py\nshell: /usr/bin/bash -e {0}\nenv:\n  pythonLocation: /opt/hostedtoolcache/Python/3.14.11/x64\n  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib/pkgconfig\n  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64\n  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64\n  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.11/x64\n  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.11/x64/lib\n##[endgroup]\nThis author is not included in the .mailmap file:\n<person hidden>\nAmbiguous names in .mailmap\nThis email address appears for multiple entries:\n<person hidden>\nMailmap entries:\n<person hidden>\n\nThe .mailmap file needs to be updated because there are commits with\nunrecognised author/email metadata.\n\nLines should be added to .mailmap to indicate the correct name and\nemail aliases for all commits.\n\n        For instructions on updating the .mailmap file see:\nhttps://docs.sympy.org/dev/contributing/new-contributors-guide/workflow-process.html#mailmap-instructions\n\nThe following authors will be added to the AUTHORS file at the time of\nthe next SymPy release.\n\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n\t<person hidden>\n##[error]Process completed with exit code 1.\nPost job cleanup.\n[command]/usr/bin/git version\ngit version 2.56.1\nTemporarily overriding HOME='/home/runner/work/_temp/a15ea3f9-749b-436c-bee2-5fb957504d42' before making global git config changes\nAdding repository directory to the temporary git global config as a safe directory\n[command]/usr/bin/git config --global --add safe.directory /home/runner/work/sympy/sympy\nRemoving SSH command configuration\n[command]/usr/bin/git config --local --name-only --get-regexp core\\.sshCommand\n[command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\"\nRemoving HTTP extra header\n[command]/usr/bin/git config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader\n[command]/usr/bin/git submodule foreach --recursive sh -c \"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\"\nRemoving includeIf entries pointing to credentials config files\n[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\\.gitdir:\n[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url\nCleaning up orphan processes",
+ "label": "RULE",
+ "label_note": "Check Authors: bin/mailmap_check.py says author lines must be added to .mailmap"
+}

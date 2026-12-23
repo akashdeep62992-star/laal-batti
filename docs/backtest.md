@@ -6,12 +6,12 @@ Labels: {'PR': 28, 'NOT': 20, 'RULE': 6}
 | | Correct | Accuracy |
 |---|---|---|
 | Baseline: "red CI = my fault" | 28/54 | 52% |
-| Laal Batti | 42/54 | 78% |
+| Laal Batti | 40/54 | 74% |
 
-- Not-your-fault and project-rule cases recognised: 19/26 (the baseline gets 0).
+- Not-your-fault and project-rule cases recognised: 17/26 (the baseline gets 0).
 - Told "not your fault" when it really was the PR: 1.
-- Said "unclear" instead of guessing: 9/54.
-- **When it gives a verdict, it is right 42/45 = 93%.** (Baseline when it gives a verdict: always, 52%.)
+- Said "unclear" instead of guessing: 11/54.
+- **When it gives a verdict, it is right 40/43 = 93%.** (Baseline when it gives a verdict: always, 52%.)
 
 | Repo | PR | Job | Label | Laal Batti | Note |
 |---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Labels: {'PR': 28, 'NOT': 20, 'RULE': 6}
 | apache/airflow | #79624 | Provider distributions tests / Compat 3. | PR | yours (ok) | ecs executor test broke from PR's autospec on Stats mock; next commit 'fix' reverts autosp |
 | apache/airflow | #79607 | Postgres tests: providers / DB-prov:Post | PR | yours (ok) | test_postgres.py (edited by PR adding mock specs) failed 'expected call not found'; follow |
 | apache/airflow | #79455 | Low dep tests: providers / prov:LowestDe | NOT | elsewhere (**miss**) | docs-only PR; failure is databricks test_unity_mcp in LowestDeps job, same failure in unre |
-| apache/airflow | #79647 | Low dep tests: providers / prov:LowestDe | NOT | flaky (ok) | PR edits common.ai tests; failure is databricks test_unity_mcp in LowestDeps, same failure |
+| apache/airflow | #79647 | Low dep tests: providers / prov:LowestDe | NOT | elsewhere (**miss**) | PR edits common.ai tests; failure is databricks test_unity_mcp in LowestDeps, same failure |
 | apache/airflow | #79330 | Source release builds cleanly | NOT | infra (ok) | gradle wrapper download timed out (SocketTimeout in Install.forceFetch), network |
 | apache/airflow | #79631 | CI image checks / Static checks | NOT | elsewhere (**miss**) | check-default-configuration crashed on segment provider get_provider_info AttributeError;  |
 | apache/airflow | #79657 | Source release builds cleanly | PR | yours (ok) | source tarball verify: PR-added java-sdk/AGENTS.md is export-ignored so tarball differs fr |
@@ -38,13 +38,13 @@ Labels: {'PR': 28, 'NOT': 20, 'RULE': 6}
 | astropy/astropy | #21149 | allowed_failures / (Allowed Failure) Pyt | PR | main (**miss**) | segfault in hcompress compressed-image test after PR upgraded CFITSIO hdecompress code; ne |
 | astropy/astropy | #21148 | milestone_checker | RULE | rule (ok) | milestone_checker: a maintainer needs to set the milestone |
 | huggingface/transformers | #52324 | pr-ci / Check repository consistency | PR | yours (ok) | repo consistency check wants zonos3_small_wave_encoder auto mapping entries for the PR's n |
-| huggingface/transformers | #52325 | pr-ci / tests_generate / tests_generate  | NOT | flaky (ok) | only failure is zonos3_small test_generate_continue_from_cache; PR changes wav2vec2-family |
+| huggingface/transformers | #52325 | pr-ci / tests_generate / tests_generate  | NOT | elsewhere (**miss**) | only failure is zonos3_small test_generate_continue_from_cache; PR changes wav2vec2-family |
 | matplotlib/matplotlib | #32831 | Prevent Merging | RULE | rule (ok) | 'Do Not Merge' workflow fails because PR carries a blocking label (needs comment/discussio |
 | matplotlib/matplotlib | #32834 | conda-forge: Python 3.12 on windows-2022 | NOT | main (ok) | setuptools_scm failed in meson build on Windows conda; base branch failing and 4/5 other P |
-| matplotlib/matplotlib | #30648 | Python 3.12 on macos-15 | NOT | infra (ok) | all 8 failures are PyQt5 interactive-backend subprocess tests on macOS; PR changes inset c |
-| matplotlib/matplotlib | #32816 | Python 3.14 on macos-26 | NOT | infra (ok) | all failures are PyQt5 interactive-backend subprocess tests; PR changes FixedLocator |
-| matplotlib/matplotlib | #32844 | Python 3.14 on ubuntu-24.04 | NOT | infra (ok) | PyQt5 interactive-backend failures on ubuntu; PR only touches macOS legacy backend; 2/5 ot |
-| matplotlib/matplotlib | #32705 | Python 3.12 on ubuntu-22.04 | NOT | infra (ok) | PyQt5 interactive-backend failures; PR changes 3D tick direction; 3/5 other PRs red |
+| matplotlib/matplotlib | #30648 | Python 3.12 on macos-15 | NOT | flaky (ok) | all 8 failures are PyQt5 interactive-backend subprocess tests on macOS; PR changes inset c |
+| matplotlib/matplotlib | #32816 | Python 3.14 on macos-26 | NOT | flaky (ok) | all failures are PyQt5 interactive-backend subprocess tests; PR changes FixedLocator |
+| matplotlib/matplotlib | #32844 | Python 3.14 on ubuntu-24.04 | NOT | flaky (ok) | PyQt5 interactive-backend failures on ubuntu; PR only touches macOS legacy backend; 2/5 ot |
+| matplotlib/matplotlib | #32705 | Python 3.12 on ubuntu-22.04 | NOT | flaky (ok) | PyQt5 interactive-backend failures; PR changes 3D tick direction; 3/5 other PRs red |
 | matplotlib/matplotlib | #32848 | precommit | PR | elsewhere (**miss**) | ruff E501 line too long in blitting.py:90, the docstring the PR added |
 | open-telemetry/opentelemetry-python-contrib | #5465 | misc / generate | PR | yours (ok) | generate check: bootstrap_gen.py out of date because the bump changed the django requireme |
 | open-telemetry/opentelemetry-python-contrib | #5384 | misc / docs | PR | yours (ok) | setuptools bump to 84 removed pkg_resources; docs autodoc import of pyramid fails with No  |

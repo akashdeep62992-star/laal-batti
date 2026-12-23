@@ -168,7 +168,11 @@ def decide(found: dict, changed: list[str], base_status: str | None, others: dic
         return _out("infra", "medium", reasons, hits, frame_hits, found)
 
     if found["flaky_hint"] and code_findings:
-        reasons.append(f"Failure is in code your PR did not touch and looks timing-related: \"{found['flaky_hint']}\"")
+        if "mark.flaky" in found["flaky_hint"] or "@flaky" in found["flaky_hint"]:
+            reasons.append("The failing test is in code your PR did not touch, and the project itself marks it "
+                           f"as flaky: \"{found['flaky_hint']}\"")
+        else:
+            reasons.append(f"Failure is in code your PR did not touch and looks timing-related: \"{found['flaky_hint']}\"")
         return _out("flaky", "medium", reasons, hits, frame_hits, found)
 
     if code_findings:

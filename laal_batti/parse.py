@@ -10,6 +10,7 @@ import re
 
 from .logs import steps
 
+NOISE = re.compile(r"^(SKIPPED|XPASS|XFAIL|PASSED|ok\b|\[command\]|hint:|shell: |env:$)")
 ANNOT = re.compile(r"^##\[(?:error|warning)\]")  # GitHub annotation prefix on tool output
 
 # ---------- tests ----------
@@ -133,6 +134,9 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
         if l.startswith("Post job cleanup."):
             region = region[:k]
             break
+    ends = [k for k, l in enumerate(region) if l.startswith("##[endgroup]")]
+    # the step's real output: after the echoed script/env header, without skip/pass noise
+    output = [l for l in region[(ends[0] + 1 if ends else 0):] if not NOISE.match(l.strip())]
     text = "\n".join(region)
     last = [l for l in region[-40:] if not l.startswith(("+", "-", " ", "\t")) or l.startswith(("- ", "-- "))]
     tail = "\n".join([job_name, cmd] + [l for l in region if l.startswith("##[error]")] + last)
@@ -221,14 +225,15 @@ def find(log: str, job_name: str = "", failed_steps: list[str] | None = None) ->
     rules = []
     for rx, code, advice in RULES:
         if m := rx.search(tail):
-            body_hit = _line_of([l for l in region if not l.startswith("##[")], rx)
+            body_hit = _line_of([l for l in output if not l.startswith("##[")], rx)
             rules.append({"rule": code, "advice": advice, "evidence": body_hit or first_message(region)})
     infra = []
     for rx, code, what in INFRA:
         if rx.search(tail):
-            infra.append({"infra": code, "what": what, "evidence": _line_of(region[-40:] + [l for l in region if l.startswith("##[error]")], rx)})
-    deps = _line_of(region, DEPS) if DEPS.search(text) else ""
-    body = [l for l in region if not l.startswith("##[group]Run") and "--timeout" not in l]
+            infra.append({"infra": code, "what": what,
+                          "evidence": _line_of(output[-40:], rx) or _line_of([l for l in region if l.startswith("##[error]")], rx)})
+    deps = _line_of(output, DEPS)
+    body = [l for l in output if "--timeout" not in l and "GITHUB_" not in l and not l.startswith("+ ")]
     flaky = _line_of(body, FLAKY_HINT)
 
     step_kind = ("lint" if LINT_STEP.search(cmd + " " + job_name) else

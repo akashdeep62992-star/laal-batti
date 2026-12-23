@@ -54,7 +54,7 @@ const OVERALL = {
   rule: ["amber", "A project rule needs you"],
   unknown: ["grey", "Could not tell for sure"],
   flaky: ["green", "Probably not your fault: re-run first"],
-  main: ["green", "Not your fault: base branch is broken"],
+  main: ["green", "Not your fault: already broken for everyone"],
   infra: ["green", "Not your fault: CI hiccup"],
   green: ["green", "No failing GitHub Actions jobs right now"],
   running: ["amber", "CI is still running, check again in a bit"],

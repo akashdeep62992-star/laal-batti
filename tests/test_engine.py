@@ -124,3 +124,8 @@ def test_annotation_prefixed_tsc_error():
     f = find(log("##[error]test/types/schema.test.ts(2467,24): error TS2345: Argument of type 'X'", cmd="npm run tsc"))
     x = f["findings"][0]
     assert (x["tool"], x["file"], x["line"]) == ("tsc", "test/types/schema.test.ts", 2467)
+
+
+def test_name_and_email_lines_hide_the_person():
+    assert clean_line("\tAnjali Mishra <anjali@example.org>").strip() == "<person hidden>"
+    assert "Rajhans" not in clean_line("Person: Akshay Rajhans <a@b.in>")

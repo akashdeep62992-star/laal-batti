@@ -11,10 +11,15 @@ KEEP_TAIL = 900
 MAX_LINES = 2500
 
 
+PERSON = re.compile(r"[^\t<>]{1,80}<<email hidden>>.*$")
+
+
 def clean_line(line: str) -> str:
     line = TS.sub("", line)
     line = ANSI.sub("", line)
     line = EMAIL.sub("<email hidden>", line)
+    if "<<email hidden>>" in line:  # "Name <email>" lines: hide the person too
+        line = PERSON.sub("<person hidden>", line)
     line = TOKENISH.sub("<secret hidden>", line)
     return line.rstrip()
 
