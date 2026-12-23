@@ -1,0 +1,116 @@
+"""Small GitHub REST client (standard library only).
+
+Reads a token from GITHUB_TOKEN. Public repos need it for job logs.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+API = "https://api.github.com"
+PR_URL = re.compile(r"github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)")
+
+
+class GitHubError(Exception):
+    pass
+
+
+class _NoAuthOnRedirect(urllib.request.HTTPRedirectHandler):
+    """Logs redirect to a storage host: never send our GitHub token there."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).hostname != "api.github.com":
+            new.remove_header("Authorization")
+        return new
+
+
+_opener = urllib.request.build_opener(_NoAuthOnRedirect)
+
+
+def token() -> str:
+    return os.environ.get("GITHUB_TOKEN", "").strip()
+
+
+def _request(path: str, raw: bool = False, timeout: int = 30):
+    url = path if path.startswith("http") else API + path
+    req = urllib.request.Request(url)
+    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("User-Agent", "laal-batti")
+    tok = token()
+    if tok:
+        req.add_header("Authorization", "Bearer " + tok)
+    try:
+        with _opener.open(req, timeout=timeout) as resp:
+            body = resp.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise GitHubError("Not found on GitHub (is the repo public?)") from e
+        if e.code in (403, 429):
+            raise GitHubError("GitHub rate limit hit, try again in a few minutes") from e
+        raise GitHubError(f"GitHub answered {e.code}") from e
+    except urllib.error.URLError as e:
+        raise GitHubError("Could not reach GitHub") from e
+    if raw:
+        return body.decode("utf-8", errors="replace")
+    return json.loads(body)
+
+
+def get(path: str):
+    return _request(path)
+
+
+def parse_pr_url(url: str) -> tuple[str, str, int]:
+    m = PR_URL.search(url or "")
+    if not m:
+        raise GitHubError("Paste a link like https://github.com/owner/repo/pull/123")
+    return m.group(1), m.group(2), int(m.group(3))
+
+
+def pr(owner: str, repo: str, number: int) -> dict:
+    return get(f"/repos/{owner}/{repo}/pulls/{number}")
+
+
+def pr_files(owner: str, repo: str, number: int) -> list[str]:
+    files: list[str] = []
+    for page in range(1, 4):  # up to 300 files
+        batch = get(f"/repos/{owner}/{repo}/pulls/{number}/files?per_page=100&page={page}")
+        files += [f["filename"] for f in batch]
+        if len(batch) < 100:
+            break
+    return files
+
+
+def runs_for_sha(owner: str, repo: str, sha: str) -> list[dict]:
+    data = get(f"/repos/{owner}/{repo}/actions/runs?head_sha={sha}&per_page=50")
+    return data.get("workflow_runs", [])
+
+
+def failed_jobs(owner: str, repo: str, run_id: int) -> list[dict]:
+    data = get(f"/repos/{owner}/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100")
+    return [j for j in data.get("jobs", []) if j.get("conclusion") == "failure"]
+
+
+def job_log(owner: str, repo: str, job_id: int) -> str:
+    return _request(f"/repos/{owner}/{repo}/actions/jobs/{job_id}/logs", raw=True, timeout=60)
+
+
+def base_runs(owner: str, repo: str, workflow_id: int, branch: str, before: str) -> list[dict]:
+    """Recent finished runs of the same workflow on the base branch, created before `before`."""
+    data = get(
+        f"/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
+        f"?branch={branch}&status=completed&per_page=10&created=<{before}"
+    )
+    return [r for r in data.get("workflow_runs", []) if r.get("event") in ("push", "schedule")]
+
+
+def job_conclusion_in_run(owner: str, repo: str, run_id: int, job_name: str) -> str | None:
+    data = get(f"/repos/{owner}/{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100")
+    for j in data.get("jobs", []):
+        if j.get("name") == job_name:
+            return j.get("conclusion")
+    return None

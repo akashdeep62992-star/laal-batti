@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laal Batti: is this red CI my fault?</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="signal" aria-hidden="true"><i class="r on"></i><i class="a"></i><i class="g"></i></div>
+    <div>
+      <h1>Laal Batti</h1>
+      <p class="tag">Your pull request's CI went red. Is it your fault?</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="ask">
+    <form id="form">
+      <label for="url">Paste a GitHub pull request link</label>
+      <div class="row">
+        <input id="url" type="url" placeholder="https://github.com/owner/repo/pull/123" autocomplete="off" required>
+        <button type="submit" id="go">Check</button>
+      </div>
+    </form>
+    <p class="hint">Public repos, GitHub Actions. We read the failing job logs, compare them with the files
+      your PR changed and with the same job on the base branch, then tell you whose problem it is.</p>
+    <div class="samples">
+      <span>Or try a real past failure:</span>
+      <div id="samples"></div>
+    </div>
+  </section>
+
+  <section id="status" class="status" hidden></section>
+  <section id="result"></section>
+
+  <section class="legend">
+    <h2>What the lights mean</h2>
+    <ul>
+      <li><b class="dot red"></b><strong>Red: your change.</strong> The failure points at files you changed, or your change broke code elsewhere.</li>
+      <li><b class="dot amber"></b><strong>Amber: a project rule.</strong> Changelog entry, authors file, PR title, sign-off. Not a bug, but you must do it.</li>
+      <li><b class="dot green"></b><strong>Green: not your fault.</strong> Already broken on the base branch, a CI machine hiccup, or a flaky test. Re-run or wait, don't rewrite your code.</li>
+    </ul>
+    <p class="small">Rules decide the light, not AI. AI only explains the error in plain words, and its answer is
+      dropped if it names a file that is not in the log or your PR.</p>
+  </section>
+</main>
+<footer>Laal Batti · built by Code Tripod for Beyond Limits 2027 · <a href="https://github.com/akashdeep62992-star/laal-batti">code</a></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
