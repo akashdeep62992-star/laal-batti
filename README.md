@@ -7,9 +7,10 @@ files your PR changed and with the same job on the base branch and on other open
 
 | Light | Meaning | What to do |
 |---|---|---|
-| 🔴 **Red** | Your change broke it (in your files, or code that depends on them) | The exact file, line, test and a command to reproduce it locally |
+| 🔴 **Red** | Your change broke it: the failure points at files your PR changed | The exact file, line, test and a command to reproduce it locally |
 | 🟠 **Amber** | A project rule, not a bug (changelog entry, authors file, milestone, PR title, sign-off) | The rule and how to satisfy it |
 | 🟢 **Green** | Not your fault (already broken on main, CI machine or network hiccup, flaky test) | Re-run or wait. Don't rewrite your code |
+| ⚪ **Grey** | Unclear: fails in code you did not touch, and nothing proves whose it is | How to check in two minutes |
 
 **Live:** _link after deploy_ · **Track:** DevTools & Code AI · Beyond Limits 2027 · Team Code Tripod
 
@@ -29,13 +30,24 @@ We hit this ourselves while contributing to projects like Airflow, SymPy and Ope
    - a rule check failed (changelog, authors, milestone, title, DCO, CLA) → amber;
    - the same job is red on the base branch, or on several other recent PRs → green;
    - network, runner, permission or registry failure → green, re-run;
-   - fails in untouched code while main is green → red, "your change broke something elsewhere".
+   - fails in code you did not touch and nothing above applies → grey "unclear", with steps to check (we measured that guessing here is a coin flip).
 4. **Explain** (optional AI): a model writes three plain sentences (what failed, why, fix). It never picks the light.
    Its answer is **dropped** if it names any file that is not in the log or the PR, and a rule-based text is shown instead.
 
 ## Accuracy on real failures
 
-_Filled from `tools/backtest.py` (see docs/backtest.md)._
+We collected **98 real failed GitHub Actions jobs** from open pull requests in 18 public projects
+(SymPy, Airflow, pandas, matplotlib, astropy, OpenTelemetry, Superset, Vite, Prettier, Mongoose, transformers, pytest, mypy and others),
+with what was known at the time: the log, the PR's files, the same job on the base branch and on other recent PRs.
+
+Each case was labelled **PR / NOT / RULE** by a separate reviewer that never saw Laal Batti's rules or answers,
+using the log, the diff and what happened next (later commits, re-runs, maintainer comments).
+We tuned the rules on the first 55 cases, **froze the engine** (git tag `engine-freeze-1`), and only then scored the other 43.
+
+_Held-out score: filled after scoring._
+
+Full per-case tables: [docs/backtest.md](docs/backtest.md).
+Reproduce: `python tools/collect_cases.py` (needs a GitHub token) then `python tools/backtest.py`.
 
 ## Run it
 
@@ -60,4 +72,8 @@ _Filled at the end with what each person really did._
 
 ## AI use
 
-_Filled at the end._
+- **In the app:** Adaption's hosted model (`gemma-4-26b-a4b-it`) only rewrites the error in plain words. It never picks the light,
+  and its answer is dropped if it names a file that is not in the log or the PR. Without a key, the app still works with rule text.
+- **Labels:** the ground-truth labels were made by a separate AI reviewer, blind to the tool, and spot-checked by our team.
+- **Building:** an AI coding assistant helped us with research and code. We chose the idea and the scope, and we review and test
+  what goes in.
