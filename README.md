@@ -85,13 +85,13 @@ python -m pytest -q
 
 - **Akashdeep** ([@akashdeep62992-star](https://github.com/akashdeep62992-star)), captain: picked the problem,
   directed the build with AI help (see "AI use" below), set up the public repo and the live deployment, tested it on real PRs.
-- **Aryan Raj** ([@ARYAN10227](https://github.com/ARYAN10227)): team member; reviewing the tool's verdicts and testing it on real PRs for Round 2.
-- **Arka Prabha Bauri** ([@Arzentavis](https://github.com/Arzentavis)): team member; reviewing the tool's verdicts and testing it on real PRs for Round 2.
+- **Aryan Raj** ([@ARYAN10227](https://github.com/ARYAN10227)): checked 10 of the ground-truth labels by hand against the real PRs and logs.
+- **Arka Prabha Bauri** ([@Arzentavis](https://github.com/Arzentavis)): checked 10 of the ground-truth labels by hand against the real PRs and logs.
 
 ## AI use
 
 - **In the app:** Adaption's hosted model (`gemma-4-26b-a4b-it`) only rewrites the error in plain words. It never picks the light,
   and its answer is dropped if it names a file that is not in the log or the PR. Without a key, the app still works with rule text.
-- **Labels:** the ground-truth labels were made by a separate AI reviewer that never saw the tool, using the log, the diff and what happened next on each PR. They have not yet been checked by a person; treat the scores as measured against those blind AI labels.
+- **Labels:** the ground-truth labels were made by a separate AI reviewer that never saw the tool, using the log, the diff and what happened next on each PR. Our team then checked a random 20 of them by hand against the PRs and logs and agreed with all 20 ([docs/spot-check.md](docs/spot-check.md)).
 - **Building:** an AI coding assistant helped us with research and code. We chose the idea and the scope, and we review and test
   what goes in.
